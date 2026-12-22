@@ -1,0 +1,66 @@
+# Write last month's AWS spend and resources worth reviewing to the AWS Costs spreadsheet, an hour before the monthly
+# Cost Cutting routine reads it.  See cost-report/README.md.
+# Author: Andrew Jarombek
+# Date: 12/22/2026
+
+name: AWS Cost Report
+
+on:
+  schedule:
+    # The 1st of every month at 6 AM Eastern (7 AM during daylight saving time).
+    - cron: "0 11 1 * *"
+
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Print the report without writing it'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: aws-cost-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      id-token: write   # required for AWS and Google Cloud OIDC
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Dependencies
+        run: pip install -r cost-report/requirements.txt
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::739088120071:role/andy-jarombek-cost-report
+          aws-region: us-east-1
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.CODEHUB_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.COST_REPORT_SERVICE_ACCOUNT }}
+
+      - name: Write the Report
+        env:
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          if [[ "$DRY_RUN" == "true" ]]; then
+            python cost-report/collect.py --dry-run | head -1
+          else
+            python cost-report/collect.py
+          fi
