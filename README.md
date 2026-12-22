@@ -30,3 +30,4 @@ uv run ruff check .
 | `docs/agents`  | How the engineering skills use this repo's issue tracker, labels and domain docs.    |
 | `infra`        | Terraform for the AWS resources this repository's workflows use.                     |
 | `scripts`      | `pr-lines.sh`, which prints the Lines Coded table for pull request descriptions.     |
+| `vendor`       | Third-party agent skills copied for cloud routines (ponytail).                       |
