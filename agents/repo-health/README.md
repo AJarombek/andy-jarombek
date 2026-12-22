@@ -1,0 +1,25 @@
+### Overview
+
+A Claude Code routine (a scheduled cloud agent) that runs daily at 6 AM Eastern (11:00 UTC). It looks for security
+problems and outdated dependencies, languages and runtimes in my non-archived repositories, except `morning-programs`.
+
+1. Creates a GitHub issue for each problem, labeled `repo-health` and `security` or `dependencies`.
+2. Emails the new issues to andrew@jarombek.com.
+3. Starts up to five agents in parallel, each fixing one open `repo-health` issue and opening a pull request.
+4. Emails the pull requests.
+
+The routine's prompt only says to follow [PROMPT.md](PROMPT.md), so changes to the agent's behavior are made there.
+
+### Setup
+
+| What | Where |
+|------|-------|
+| GitHub | Connected to my Claude account (`/web-setup`), so the routine can clone the repositories and open issues and pull requests. |
+| Gmail | Connected at claude.ai/customize/connectors and attached to the routine, for the two emails. |
+| Repositories | Listed as the routine's sources.  A new repository needs adding there; the emails list any that aren't covered. |
+
+### Files
+
+| Filename    | Description                                  |
+|-------------|----------------------------------------------|
+| `PROMPT.md` | The agent's instructions, read on every run. |

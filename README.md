@@ -11,5 +11,6 @@ Centralized location for my agentic workflows and local coding setup.
 | Directory Name | Description                                                                          |
 |----------------|--------------------------------------------------------------------------------------|
 | `.github`      | GitHub Actions workflows.                                                            |
+| `agents`       | Instructions for my scheduled cloud agents.                                          |
 | `codehub`      | Adds the lines coded in my merged pull requests to my CodeHub spreadsheet.           |
 | `docs/agents`  | How the engineering skills use this repo's issue tracker, labels and domain docs.    |
