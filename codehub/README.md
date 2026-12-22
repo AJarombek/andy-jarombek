@@ -13,6 +13,7 @@ authored that merged in the last week, in any repository, and handles each one i
 * Negative counts are subtracted, so a pull request that mostly deletes code lowers that language's total.
 * `pr-lines.sh` names that CodeHub spells differently are renamed: **Shell** → **Bash**, **Makefile** → **Make**.
 * The year is the year the pull request merged in Eastern Time.
+* Pull requests in [skips.txt](skips.txt) are recorded as skipped without adding their lines.
 * Every pull request handled is recorded in CodeHub's **Merged PRs** tab, with its status (`Added`, `Skipped: <reason>`
   or `No Lines Coded table`).  A pull request in that tab is never counted again, and its description isn't re-read
   if it's edited later.  The counts and the log are written in one Sheets API batch update, so either both change or
@@ -26,7 +27,7 @@ authored that merged in the last week, in any repository, and handles each one i
 |------|-------|
 | `CODEHUB_WORKLOAD_IDENTITY_PROVIDER` | Repository variable: the Google Cloud Workload Identity provider this workflow authenticates with. |
 | `CODEHUB_SERVICE_ACCOUNT` | Repository variable: the service account the workflow acts as.  CodeHub is shared with it as an editor. |
-| `CODEHUB_GITHUB_TOKEN` | Repository secret: a fine-grained token with read-only **Pull requests** access to all my repositories, so the search includes private ones. |
+| `CODEHUB_GITHUB_TOKEN` | Repository secret: a fine-grained token with read-only **Pull requests** access to all my repositories.  Without it, the search only finds pull requests in public repositories. |
 
 The Workload Identity provider only accepts this repository's `main` branch, so no Google key is stored anywhere.
 
@@ -46,4 +47,5 @@ gh workflow run codehub.yml -f since=2026-12-21 -f skip="https://github.com/AJar
 ### History
 
 **December 22nd, 2026** - Backfilled the pull requests merged that day.  `family` #3–#6 were already entered by hand,
-and `jarombek-com` #103 was skipped because its table includes #93, #100 and #101, so each is recorded as skipped.
+and `jarombek-com` #103's table includes #93, #100 and #101, so [skips.txt](skips.txt) records them without adding
+their lines.

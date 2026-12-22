@@ -12,6 +12,7 @@ Date: 12/22/2026
 import argparse
 import datetime
 import os
+import pathlib
 import re
 import sys
 import zoneinfo
@@ -407,7 +408,9 @@ def main() -> int:
     args = parser.parse_args()
 
     since = args.since or datetime.date.today() - datetime.timedelta(days=7)
-    skips = {url.strip(): reason.strip() for url, reason in (skip.split("=", 1) for skip in args.skip)}
+    skip_file = pathlib.Path(__file__).with_name("skips.txt")
+    entries = [line for line in skip_file.read_text().splitlines() if line.strip() and not line.startswith("#")]
+    skips = {url.strip(): reason.strip() for url, reason in (skip.split("=", 1) for skip in entries + args.skip)}
 
     spreadsheet = Spreadsheet()
     sheets = spreadsheet.sheets()

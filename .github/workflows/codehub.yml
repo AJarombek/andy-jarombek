@@ -60,7 +60,8 @@ jobs:
 
       - name: Update CodeHub
         env:
-          GITHUB_TOKEN: ${{ secrets.CODEHUB_GITHUB_TOKEN }}
+          # Without CODEHUB_GITHUB_TOKEN, the search only finds pull requests in public repositories.
+          GITHUB_TOKEN: ${{ secrets.CODEHUB_GITHUB_TOKEN || github.token }}
           SINCE: ${{ github.event.inputs.since }}
           SKIP: ${{ github.event.inputs.skip }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
