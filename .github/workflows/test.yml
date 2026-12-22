@@ -1,3 +1,7 @@
+# Tests, formatting and lint checks for every pull request and push to main.  main requires all three jobs.
+# Author: Andrew Jarombek
+# Date: 12/22/2026
+
 name: Test
 
 on:

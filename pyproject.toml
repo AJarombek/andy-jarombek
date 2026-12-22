@@ -1,3 +1,7 @@
+# uv project for the Python tools in this repository: one dependency group per tool, plus ruff.
+# Author: Andrew Jarombek
+# Date: 12/22/2026
+
 [project]
 name = "andy-jarombek"
 version = "0.1.0"

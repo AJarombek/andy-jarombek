@@ -1,4 +1,6 @@
 # Pull requests to record in CodeHub's Merged PRs tab without adding their lines, as URL=REASON.
+# Author: Andrew Jarombek
+# Date: 12/22/2026
 https://github.com/AJarombek/family/pull/3=Entered by hand
 https://github.com/AJarombek/family/pull/4=Entered by hand
 https://github.com/AJarombek/family/pull/5=Entered by hand

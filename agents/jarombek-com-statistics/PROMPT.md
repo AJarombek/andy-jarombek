@@ -29,6 +29,8 @@ Check the change before going further:
 - `git status` lists only files in `database/stats/` and `database/loadScripts.js`.
 - No year's line count went down by more than 10% for a language, unless a CodeHub change explains it. If one did,
   stop and report it.
+- Each added language's script has the usual header comment (a description, `@author Andrew Jarombek` and
+  `@since` with today's date), which the script writes.
 - For each added language, the script picked a color. If it isn't the language's GitHub Linguist color, set the
   Linguist color in its script.
 

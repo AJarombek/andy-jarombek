@@ -1,2 +1,6 @@
+# Files git ignores in the andy-jarombek repository.
+# Author: Andrew Jarombek
+# Date: 12/22/2026
+
 __pycache__/
 .venv/
