@@ -45,13 +45,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-
-      - name: Install Dependencies
-        run: pip install -r codehub/requirements.txt
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
@@ -80,4 +75,4 @@ jobs:
               args+=(--skip "$skip")
             fi
           done
-          python codehub/codehub.py "${args[@]}"
+          uv run --frozen --no-default-groups --group codehub codehub/codehub.py "${args[@]}"

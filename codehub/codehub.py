@@ -63,7 +63,7 @@ def parse_lines_coded(body: str) -> dict[str, int] | None:
 
 
 def merged_year(merged_at: str) -> int:
-    merged = datetime.datetime.fromisoformat(merged_at.replace("Z", "+00:00"))
+    merged = datetime.datetime.fromisoformat(merged_at)
     return merged.astimezone(TIME_ZONE).year
 
 

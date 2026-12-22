@@ -35,7 +35,7 @@ The Workload Identity provider only accepts this repository's `main` branch, so 
 
 ```bash
 # Run the tests
-cd codehub && python -m unittest -v
+cd codehub && uv run python -m unittest -v
 
 # Preview what the next run would change
 gh workflow run codehub.yml -f dry_run=true

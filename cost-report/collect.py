@@ -109,7 +109,7 @@ def ec2_resources(ec2, region: str, today: datetime.date) -> list[list]:
                 region,
                 "EBS",
                 volume["VolumeId"],
-                f'{volume["Size"]} GB {volume["VolumeType"]}',
+                f"{volume['Size']} GB {volume['VolumeType']}",
                 money(volume["Size"] * price),
                 "Not attached to an instance",
             ]
@@ -133,7 +133,7 @@ def ec2_resources(ec2, region: str, today: datetime.date) -> list[list]:
                     region,
                     "VPC",
                     gateway["NatGatewayId"],
-                    f'VPC {gateway["VpcId"]}',
+                    f"VPC {gateway['VpcId']}",
                     money(NAT_GATEWAY_MONTH),
                     "NAT gateways cost about $33 a month plus data, even when unused",
                 ]
@@ -146,7 +146,7 @@ def ec2_resources(ec2, region: str, today: datetime.date) -> list[list]:
             name = next((tag["Value"] for tag in instance.get("Tags", []) if tag["Key"] == "Name"), "")
             why = "Stopped, but its EBS volumes are still billed" if state == "stopped" else "Running instance"
             rows.append(
-                [region, "EC2", instance["InstanceId"], f'{instance["InstanceType"]} {state} {name}'.strip(), "", why]
+                [region, "EC2", instance["InstanceId"], f"{instance['InstanceType']} {state} {name}".strip(), "", why]
             )
 
     cutoff = today - datetime.timedelta(days=90)
@@ -188,7 +188,7 @@ def load_balancer_resources(elbv2, region: str) -> list[list]:
                 region,
                 "ELB",
                 balancer["LoadBalancerName"],
-                f'{balancer["Type"]} {balancer["Scheme"]}',
+                f"{balancer['Type']} {balancer['Scheme']}",
                 money(LOAD_BALANCER_MONTH),
                 why,
             ]
@@ -200,9 +200,9 @@ def rds_resources(rds, region: str) -> list[list]:
     rows = []
     for instance in paginate(rds, "describe_db_instances", "DBInstances"):
         detail = (
-            f'{instance["DBInstanceClass"]} {instance["Engine"]} {instance["EngineVersion"]}, '
-            f'{instance["AllocatedStorage"]} GB {instance.get("StorageType", "")}'
-            f'{", Multi-AZ" if instance.get("MultiAZ") else ""}, {instance["DBInstanceStatus"]}'
+            f"{instance['DBInstanceClass']} {instance['Engine']} {instance['EngineVersion']}, "
+            f"{instance['AllocatedStorage']} GB {instance.get('StorageType', '')}"
+            f"{', Multi-AZ' if instance.get('MultiAZ') else ''}, {instance['DBInstanceStatus']}"
         )
         rows.append([region, "RDS", instance["DBInstanceIdentifier"], detail, "", "Database instance"])
     snapshots = paginate(rds, "describe_db_snapshots", "DBSnapshots", SnapshotType="manual")
@@ -229,11 +229,11 @@ def ecs_resources(ecs, region: str) -> list[list]:
             for service in ecs.describe_services(cluster=cluster, services=service_arns[i : i + 10])["services"]:
                 task = ecs.describe_task_definition(taskDefinition=service["taskDefinition"])["taskDefinition"]
                 detail = (
-                    f'{service["runningCount"]}/{service["desiredCount"]} tasks, {task.get("cpu", "?")} CPU, '
-                    f'{task.get("memory", "?")} MB, {service.get("launchType", "capacity provider")}'
+                    f"{service['runningCount']}/{service['desiredCount']} tasks, {task.get('cpu', '?')} CPU, "
+                    f"{task.get('memory', '?')} MB, {service.get('launchType', 'capacity provider')}"
                 )
                 rows.append(
-                    [region, "ECS", f'{cluster.split("/")[-1]}/{service["serviceName"]}', detail, "", "Running service"]
+                    [region, "ECS", f"{cluster.split('/')[-1]}/{service['serviceName']}", detail, "", "Running service"]
                 )
     return rows
 
@@ -287,8 +287,10 @@ def lambda_resources(lambda_client, region: str) -> list[list]:
             region,
             "Lambda",
             function["FunctionName"],
-            f'{function.get("Runtime", "container")}, '
-            f'{function["MemorySize"]} MB, last modified {function["LastModified"][:10]}',
+            (
+                f"{function.get('Runtime', 'container')}, "
+                f"{function['MemorySize']} MB, last modified {function['LastModified'][:10]}"
+            ),
             "",
             "Function",
         ]
@@ -337,7 +339,7 @@ def global_resources(session) -> list[list]:
             "global",
             "Route 53",
             zone["Name"],
-            f'{zone["ResourceRecordSetCount"]} records' f'{", private" if zone["Config"].get("PrivateZone") else ""}',
+            f"{zone['ResourceRecordSetCount']} records{', private' if zone['Config'].get('PrivateZone') else ''}",
             money(HOSTED_ZONE_MONTH),
             "$0.50 a month each",
         ]
@@ -349,8 +351,10 @@ def global_resources(session) -> list[list]:
             "global",
             "CloudFront",
             distribution["Id"],
-            f'{", ".join(distribution["Aliases"].get("Items", []))} '
-            f'({"enabled" if distribution["Enabled"] else "disabled"}, {distribution["PriceClass"]})',
+            (
+                f"{', '.join(distribution['Aliases'].get('Items', []))} "
+                f"({'enabled' if distribution['Enabled'] else 'disabled'}, {distribution['PriceClass']})"
+            ),
             "",
             "Distribution",
         ]
@@ -358,18 +362,18 @@ def global_resources(session) -> list[list]:
     ]
     s3 = session.client("s3")
     rows += [
-        ["global", "S3", bucket["Name"], f'created {bucket["CreationDate"].date()}', "", "Bucket"]
+        ["global", "S3", bucket["Name"], f"created {bucket['CreationDate'].date()}", "", "Bucket"]
         for bucket in s3.list_buckets()["Buckets"]
     ]
     return rows
 
 
-def checked(region: str, service: str, check) -> list[list]:
+def checked(region: str, service: str, check, *args) -> list[list]:
     """Run one check, turning an AWS error (such as a missing permission) into a row instead of failing the report."""
     from botocore.exceptions import ClientError
 
     try:
-        return check()
+        return check(*args)
     except ClientError as error:
         code = error.response.get("Error", {}).get("Code", "Error")
         return [[region, service, "", "", "", f"Couldn't check: {code}"]]
@@ -381,6 +385,8 @@ def month_forecast(ce, today: datetime.date, month_to_date: float) -> float | No
     The forecast is summed by day: with MONTHLY granularity, Cost Explorer forecasts the whole month, including the
     spend so far.
     """
+    from botocore.exceptions import ClientError
+
     next_month = (today.replace(day=1) + datetime.timedelta(days=32)).replace(day=1)
     try:
         response = ce.get_cost_forecast(
@@ -388,7 +394,7 @@ def month_forecast(ce, today: datetime.date, month_to_date: float) -> float | No
             Metric="UNBLENDED_COST",
             Granularity="DAILY",
         )
-    except Exception:  # Cost Explorer can't forecast without enough history.
+    except ClientError:  # Cost Explorer can't forecast without enough history.
         return None
     return month_to_date + sum(float(day["MeanValue"]) for day in response["ForecastResultsByTime"])
 
@@ -425,23 +431,23 @@ def collect(session, today: datetime.date) -> dict[str, list[list]]:
 
     resources = []
     for region in regions:
-        checks = [
-            ("EC2", lambda: ec2_resources(session.client("ec2", region_name=region), region, today)),
-            ("ELB", lambda: load_balancer_resources(session.client("elbv2", region_name=region), region)),
-            ("RDS", lambda: rds_resources(session.client("rds", region_name=region), region)),
-            ("ECS", lambda: ecs_resources(session.client("ecs", region_name=region), region)),
-            ("ECR", lambda: ecr_resources(session.client("ecr", region_name=region), region)),
-            ("CloudWatch Logs", lambda: log_resources(session.client("logs", region_name=region), region)),
-            ("Lambda", lambda: lambda_resources(session.client("lambda", region_name=region), region)),
-            ("Secrets Manager and KMS", lambda: flat_fee_resources(session, region)),
-        ]
-        for service, check in checks:
-            resources += checked(region, service, check)
-    resources += checked("global", "Route 53, CloudFront and S3", lambda: global_resources(session))
+        resources += checked(region, "EC2", ec2_resources, session.client("ec2", region_name=region), region, today)
+        resources += checked(
+            region, "ELB", load_balancer_resources, session.client("elbv2", region_name=region), region
+        )
+        resources += checked(region, "RDS", rds_resources, session.client("rds", region_name=region), region)
+        resources += checked(region, "ECS", ecs_resources, session.client("ecs", region_name=region), region)
+        resources += checked(region, "ECR", ecr_resources, session.client("ecr", region_name=region), region)
+        resources += checked(
+            region, "CloudWatch Logs", log_resources, session.client("logs", region_name=region), region
+        )
+        resources += checked(region, "Lambda", lambda_resources, session.client("lambda", region_name=region), region)
+        resources += checked(region, "Secrets Manager and KMS", flat_fee_resources, session, region)
+    resources += checked("global", "Route 53, CloudFront and S3", global_resources, session)
 
     summary = [
         ["Field", "Value"],
-        ["Generated", datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")],
+        ["Generated", datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M UTC")],
         ["Month Reported", last_start.strftime("%Y-%m")],
         ["Total", round(sum(row[-2] for row in spend[1:]), 2)],
         ["Month Before", round(sum(row[-3] for row in spend[1:]), 2)],

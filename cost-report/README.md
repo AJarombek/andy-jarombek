@@ -26,7 +26,7 @@ This repository is public, so the workflow only logs counts, never costs or reso
 
 ```bash
 # Run the tests
-cd cost-report && python -m unittest -v
+cd cost-report && uv run --group cost-report python -m unittest -v
 
 # Check the AWS side without writing the spreadsheet
 gh workflow run aws-cost-report.yml -f dry_run=true

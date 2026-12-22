@@ -99,8 +99,8 @@ class TestForecast(unittest.TestCase):
 
 class TestEc2Resources(unittest.TestCase):
     def test_lists_idle_resources(self) -> None:
-        old = datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)
-        recent = datetime.datetime(2026, 12, 1, tzinfo=datetime.timezone.utc)
+        old = datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC)
+        recent = datetime.datetime(2026, 12, 1, tzinfo=datetime.UTC)
         ec2 = FakeEc2(
             describe_volumes={"Volumes": [{"VolumeId": "vol-1", "Size": 100, "VolumeType": "gp2"}]},
             describe_addresses={

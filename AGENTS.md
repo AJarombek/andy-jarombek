@@ -9,6 +9,12 @@ Every change lands through a pull request:
 3. Merge once every check on the PR passes (`gh pr checks <number> --watch`). `main` requires the **Test** workflow's
    `codehub`, `cost-report` and `lint` jobs.
 
+## Python
+
+Use uv and ruff. Dependencies are dependency groups in `pyproject.toml`, one per tool (`codehub`, `cost-report`), locked
+in `uv.lock`; run code with `uv run --group <tool>`, and add dependencies with `uv add --group <tool>`. Format and lint
+with `uv run ruff format .` and `uv run ruff check .`, which CI checks.
+
 ## Agent skills
 
 ### Issue tracker
