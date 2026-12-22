@@ -11,7 +11,8 @@ make the code shorter or clearer.
    its diff with `ponytail-review`, and opening a pull request.
 4. Emails the pull requests.
 
-The routine's prompt only says to follow [PROMPT.md](PROMPT.md).
+The [routine](https://claude.ai/code/routines/trig_01RtMj5KRjcVM6jbQ3fUmwHR) (`trig_01RtMj5KRjcVM6jbQ3fUmwHR`, model
+`claude-opus-5-6`) only says to follow [PROMPT.md](PROMPT.md).
 
 ### Setup
 
