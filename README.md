@@ -16,3 +16,4 @@ Centralized location for my agentic workflows and local coding setup.
 | `cost-report`  | Writes last month's AWS spend to my AWS Costs spreadsheet for the cost cutting agent. |
 | `docs/agents`  | How the engineering skills use this repo's issue tracker, labels and domain docs.    |
 | `infra`        | Terraform for the AWS resources this repository's workflows use.                     |
+| `scripts`      | `pr-lines.sh`, which prints the Lines Coded table for pull request descriptions.     |
