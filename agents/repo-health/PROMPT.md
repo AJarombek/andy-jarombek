@@ -74,8 +74,10 @@ repositories that weren't covered. If you found nothing new, send the email anyw
 ## 4. Fix, merge and deploy
 
 Choose every open `repo-health` issue whose **Severity** is Critical, High or Medium, up to **10**, most severe first,
-from today or earlier. Low issues stay open for Andy. Skip issues that already have an open pull request
-(`gh pr list --search "<issue number> in:body"`) or are labeled `wontfix` or `needs-deploy`.
+from today or earlier. Low issues stay open for Andy. Skip issues labeled `wontfix` or `needs-deploy`. If an issue
+already has an open `repo-health/` pull request from an earlier run (`gh pr list --search "<issue number> in:body"`),
+its agent finishes that pull request instead of starting a new one: check out its branch, update it with the default
+branch, and follow the rules below from **Merge** on. Skip issues with any other open pull request.
 
 For each one, start an agent with the Agent tool at **high** effort, all at once so they run in parallel. Give each
 agent the repository's path, the issue's number, title and body, and these rules:
