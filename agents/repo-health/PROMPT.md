@@ -116,9 +116,10 @@ main`, then `gh run watch --exit-status`). If another run of that workflow is in
   intends and destroys or replaces nothing stateful: databases, S3 buckets, DynamoDB tables, secrets, KMS keys,
   Cognito user pools, ECR repositories or Route 53 zones. Otherwise don't apply; label the issue `needs-deploy` and
   report the plan.
-- Before merging a change that only a manual step could deploy (no deploy workflow covers it, as for Terraform in
-  `global-aws-infrastructure`), stop: leave the pull request open, label its issue `needs-deploy`, and report what to
-  apply. `main` should never get ahead of what's deployed.
+- Before merging a change that only a manual step could deploy (no deploy workflow covers it, such as Terraform in a
+  `global-aws-infrastructure` directory that its **Deploy Infrastructure** workflow doesn't list), stop: leave the pull
+  request open, label its issue `needs-deploy`, and report what to apply. `main` should never get ahead of what's
+  deployed.
 - Never run the **Deploy SQL Script** workflow, a destroy action, or a deploy unrelated to your change.
 
 **Verify.** After deploying, confirm the merge commit's workflow runs pass (`gh run list --commit <sha>`) and that what
