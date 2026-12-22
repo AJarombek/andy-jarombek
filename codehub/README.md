@@ -4,7 +4,7 @@ Keeps the **Language Use** tab of my CodeHub spreadsheet up to date.  When one o
 coded in its description's **Lines Coded** table (printed by `scripts/pr-lines.sh` in each repository) are added to
 CodeHub, in that language's row and the year the pull request merged.
 
-The [CodeHub workflow](../.github/workflows/codehub.yml) runs every 15 minutes.  It searches GitHub for pull requests I
+The [CodeHub workflow](../.github/workflows/codehub.yml) runs daily at 1 AM Eastern.  It searches GitHub for pull requests I
 authored that merged in the last week, in any repository, and handles each one it hasn't seen.
 
 ### Rules

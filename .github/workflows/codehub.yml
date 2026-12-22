@@ -6,7 +6,8 @@ name: CodeHub
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    # Daily at 1 AM Eastern (2 AM during daylight saving time).
+    - cron: "0 6 * * *"
 
   workflow_dispatch:
     inputs:
