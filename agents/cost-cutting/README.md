@@ -5,7 +5,8 @@ from the AWS Costs spreadsheet, which the [AWS Cost Report workflow](../../cost-
 repositories' infrastructure code. It creates a GitHub issue, labeled `cost`, for each way to spend less, and emails the
 report to andrew@jarombek.com. It doesn't change anything itself.
 
-The routine's prompt only says to follow [PROMPT.md](PROMPT.md).
+The [routine](https://claude.ai/code/routines/trig_015ZvgWF6bj41Vc6s5xSM6gt) (`trig_015ZvgWF6bj41Vc6s5xSM6gt`, model
+`claude-opus-5-6`) only says to follow [PROMPT.md](PROMPT.md).
 
 ### Setup
 
