@@ -3,8 +3,9 @@
 # merge base with BASE (default origin/main). Prints the Markdown table every PR
 # description carries (see .github/pull_request_template.md).
 #
-# Generated files (lockfiles, Xcode project and user state) and binary files are
-# left out; text files with no known language count as "Other".
+# Generated files (lockfiles, Xcode project and user state), third-party code
+# copied into vendor/ and binary files are left out; text files with no known
+# language count as "Other".
 #
 # Usage: scripts/pr-lines.sh [BASE]
 
@@ -46,7 +47,8 @@ git diff --numstat --no-renames "$base...HEAD" | awk -F'\t' '
     return "Other"
   }
   function generated(path) {
-    return path ~ /(^|\/)(uv\.lock|Pipfile\.lock|Podfile\.lock|\.terraform\.lock\.hcl|yarn\.lock|package-lock\.json|go\.sum|Gemfile\.lock|Cargo\.lock)$/ \
+    return path ~ /^vendor\// \
+      || path ~ /(^|\/)(uv\.lock|Pipfile\.lock|Podfile\.lock|\.terraform\.lock\.hcl|yarn\.lock|package-lock\.json|go\.sum|Gemfile\.lock|Cargo\.lock)$/ \
       || path ~ /\.(pbxproj|xcuserstate)$/ \
       || path ~ /\/xcuserdata\//
   }
