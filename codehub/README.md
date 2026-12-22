@@ -1,0 +1,49 @@
+### Overview
+
+Keeps the **Language Use** tab of my CodeHub spreadsheet up to date.  When one of my pull requests merges, the lines
+coded in its description's **Lines Coded** table (printed by `scripts/pr-lines.sh` in each repository) are added to
+CodeHub, in that language's row and the year the pull request merged.
+
+The [CodeHub workflow](../.github/workflows/codehub.yml) runs every 15 minutes.  It searches GitHub for pull requests I
+authored that merged in the last week, in any repository, and handles each one it hasn't seen.
+
+### Rules
+
+* **Other** and **Total** are ignored.
+* Negative counts are subtracted, so a pull request that mostly deletes code lowers that language's total.
+* `pr-lines.sh` names that CodeHub spells differently are renamed: **Shell** → **Bash**, **Makefile** → **Make**.
+* The year is the year the pull request merged in Eastern Time.
+* Every pull request handled is recorded in CodeHub's **Merged PRs** tab, with its status (`Added`, `Skipped: <reason>`
+  or `No Lines Coded table`).  A pull request in that tab is never counted again, and its description isn't re-read
+  if it's edited later.  The counts and the log are written in one Sheets API batch update, so either both change or
+  neither does.
+* A language CodeHub doesn't have yet gets a new row after the last language.  The first pull request of a new year
+  adds that year's column before **Total**.  Rows are never re-sorted.
+
+### Setup
+
+| What | Where |
+|------|-------|
+| `CODEHUB_WORKLOAD_IDENTITY_PROVIDER` | Repository variable: the Google Cloud Workload Identity provider this workflow authenticates with. |
+| `CODEHUB_SERVICE_ACCOUNT` | Repository variable: the service account the workflow acts as.  CodeHub is shared with it as an editor. |
+| `CODEHUB_GITHUB_TOKEN` | Repository secret: a fine-grained token with read-only **Pull requests** access to all my repositories, so the search includes private ones. |
+
+The Workload Identity provider only accepts this repository's `main` branch, so no Google key is stored anywhere.
+
+### Commands
+
+```bash
+# Run the tests
+cd codehub && python -m unittest -v
+
+# Preview what the next run would change
+gh workflow run codehub.yml -f dry_run=true
+
+# Look further back, recording some pull requests without adding their lines
+gh workflow run codehub.yml -f since=2026-12-21 -f skip="https://github.com/AJarombek/family/pull/3=Entered by hand"
+```
+
+### History
+
+**December 22nd, 2026** - Backfilled the pull requests merged that day.  `family` #3–#6 were already entered by hand,
+and `jarombek-com` #103 was skipped because its table includes #93, #100 and #101, so each is recorded as skipped.

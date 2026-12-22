@@ -1,0 +1,81 @@
+# Add the lines coded in newly merged pull requests to the CodeHub spreadsheet.  See codehub/README.md.
+# Author: Andrew Jarombek
+# Date: 12/22/2026
+
+name: CodeHub
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+
+  workflow_dispatch:
+    inputs:
+      since:
+        description: 'Look at pull requests merged on or after this date (YYYY-MM-DD). Defaults to a week ago.'
+        required: false
+        type: string
+      skip:
+        description: 'Pull requests to record without adding their lines, as URL=REASON separated by ";"'
+        required: false
+        type: string
+      dry_run:
+        description: 'Print the changes without making them'
+        required: false
+        type: boolean
+        default: false
+
+# Runs never overlap, so a pull request can't be counted by two runs at once.
+concurrency:
+  group: codehub
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Skipped until the setup in codehub/README.md is done.
+    if: vars.CODEHUB_SERVICE_ACCOUNT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      id-token: write   # required for Workload Identity Federation
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Dependencies
+        run: pip install -r codehub/requirements.txt
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.CODEHUB_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.CODEHUB_SERVICE_ACCOUNT }}
+
+      - name: Update CodeHub
+        env:
+          GITHUB_TOKEN: ${{ secrets.CODEHUB_GITHUB_TOKEN }}
+          SINCE: ${{ github.event.inputs.since }}
+          SKIP: ${{ github.event.inputs.skip }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          args=()
+          if [[ -n "$SINCE" ]]; then
+            args+=(--since "$SINCE")
+          fi
+          if [[ "$DRY_RUN" == "true" ]]; then
+            args+=(--dry-run)
+          fi
+          IFS=';' read -ra skips <<< "$SKIP"
+          for skip in "${skips[@]}"; do
+            if [[ -n "${skip// /}" ]]; then
+              args+=(--skip "$skip")
+            fi
+          done
+          python codehub/codehub.py "${args[@]}"

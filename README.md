@@ -5,3 +5,10 @@
 ### Overview
 
 Centralized location for my agentic workflows and local coding setup.
+
+### Directories
+
+| Directory Name | Description                                                                          |
+|----------------|--------------------------------------------------------------------------------------|
+| `.github`      | GitHub Actions workflows.                                                            |
+| `codehub`      | Adds the lines coded in my merged pull requests to my CodeHub spreadsheet.           |
