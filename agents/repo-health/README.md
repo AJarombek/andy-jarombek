@@ -5,8 +5,11 @@ problems and outdated dependencies, languages and runtimes in my non-archived re
 
 1. Creates a GitHub issue for each problem, labeled `repo-health` and `security` or `dependencies`.
 2. Emails the new issues to andrew@jarombek.com.
-3. Starts up to five agents in parallel, each fixing one open `repo-health` issue and opening a pull request.
-4. Emails the pull requests.
+3. Starts up to ten agents in parallel, one per open Critical, High or Medium `repo-health` issue. Each opens a pull
+   request, merges it once its checks pass, deploys it with the repository's own deploy workflow (planning Terraform
+   first, and never destroying stateful resources), and verifies the deploy, reverting if it breaks something. A change
+   that only a manual step could deploy stays open, labeled `needs-deploy`.
+4. Emails what was merged and deployed, and what needs me.
 
 The [routine](https://claude.ai/code/routines/trig_01CBZ8kE91ypv6SQP3F3duNQ) (`trig_01CBZ8kE91ypv6SQP3F3duNQ`, model
 `claude-opus-5-6`) only says to follow [PROMPT.md](PROMPT.md), so changes to the agent's behavior are made there.  Its
