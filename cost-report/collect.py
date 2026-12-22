@@ -375,6 +375,24 @@ def checked(region: str, service: str, check) -> list[list]:
         return [[region, service, "", "", "", f"Couldn't check: {code}"]]
 
 
+def month_forecast(ce, today: datetime.date, month_to_date: float) -> float | None:
+    """
+    This month's spend so far plus Cost Explorer's forecast for its remaining days, or None if it can't forecast.
+    The forecast is summed by day: with MONTHLY granularity, Cost Explorer forecasts the whole month, including the
+    spend so far.
+    """
+    next_month = (today.replace(day=1) + datetime.timedelta(days=32)).replace(day=1)
+    try:
+        response = ce.get_cost_forecast(
+            TimePeriod={"Start": today.isoformat(), "End": next_month.isoformat()},
+            Metric="UNBLENDED_COST",
+            Granularity="DAILY",
+        )
+    except Exception:  # Cost Explorer can't forecast without enough history.
+        return None
+    return month_to_date + sum(float(day["MeanValue"]) for day in response["ForecastResultsByTime"])
+
+
 def collect(session, today: datetime.date) -> dict[str, list[list]]:
     """Every tab's rows."""
     ce = session.client("ce", region_name=GLOBAL_REGION)
@@ -403,18 +421,7 @@ def collect(session, today: datetime.date) -> dict[str, list[list]]:
 
     this_month = today.replace(day=1)
     month_to_date = total(this_month, today) if today > this_month else 0.0
-    next_month = (this_month + datetime.timedelta(days=32)).replace(day=1)
-    try:
-        forecast = float(
-            ce.get_cost_forecast(
-                TimePeriod={"Start": today.isoformat(), "End": next_month.isoformat()},
-                Metric="UNBLENDED_COST",
-                Granularity="MONTHLY",
-            )["Total"]["Amount"]
-        )
-        forecast += month_to_date
-    except Exception:  # Cost Explorer can't forecast on the last day of a month, or without enough history.
-        forecast = None
+    forecast = month_forecast(ce, today, month_to_date)
 
     resources = []
     for region in regions:

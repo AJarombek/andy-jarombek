@@ -79,6 +79,24 @@ class TestSpend(unittest.TestCase):
         self.assertEqual(["us-east-1", "us-west-2"], collect.regions_with_spend(response))
 
 
+class FakeCostExplorer:
+    def __init__(self, daily: list[float]):
+        self.daily = daily
+        self.request = None
+
+    def get_cost_forecast(self, **request):
+        self.request = request
+        return {"ForecastResultsByTime": [{"MeanValue": str(amount)} for amount in self.daily]}
+
+
+class TestForecast(unittest.TestCase):
+    def test_adds_the_remaining_days_to_the_spend_so_far(self) -> None:
+        ce = FakeCostExplorer([8.82, 8.83, 8.9])
+        self.assertAlmostEqual(187.51 + 26.55, collect.month_forecast(ce, datetime.date(2026, 12, 29), 187.51))
+        self.assertEqual({"Start": "2026-12-29", "End": "2027-01-01"}, ce.request["TimePeriod"])
+        self.assertEqual("DAILY", ce.request["Granularity"])
+
+
 class TestEc2Resources(unittest.TestCase):
     def test_lists_idle_resources(self) -> None:
         old = datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)
