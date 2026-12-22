@@ -18,14 +18,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
 
       - name: Run Tests
         working-directory: codehub
-        run: python -m unittest -v
+        run: uv run --frozen --no-default-groups python -m unittest -v
 
   cost-report:
     runs-on: ubuntu-latest
@@ -38,11 +36,45 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
 
       - name: Run Tests
         working-directory: cost-report
-        run: python -m unittest -v
+        run: uv run --frozen --no-default-groups --group cost-report python -m unittest -v
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Check Python Formatting
+        run: uv run --frozen ruff format --check .
+
+      - name: Lint Python
+        run: uv run --frozen ruff check .
+
+      - name: Check Workflows
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.5
+
+      - name: Check Terraform
+        run: |
+          terraform fmt -check -recursive infra
+          for dir in infra/*/; do
+            terraform -chdir="$dir" init -backend=false -input=false >/dev/null
+            terraform -chdir="$dir" validate
+          done

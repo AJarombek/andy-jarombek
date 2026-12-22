@@ -63,7 +63,7 @@ def parse_lines_coded(body: str) -> dict[str, int] | None:
 
 
 def merged_year(merged_at: str) -> int:
-    merged = datetime.datetime.fromisoformat(merged_at.replace("Z", "+00:00"))
+    merged = datetime.datetime.fromisoformat(merged_at)
     return merged.astimezone(TIME_ZONE).year
 
 
@@ -383,9 +383,7 @@ class Spreadsheet:
         return {sheet["properties"]["title"]: sheet["properties"] for sheet in response.json()["sheets"]}
 
     def values(self, sheet: str) -> list[list]:
-        response = self.session.get(
-            f"{self.url}/values/'{sheet}'", params={"valueRenderOption": "UNFORMATTED_VALUE"}
-        )
+        response = self.session.get(f"{self.url}/values/'{sheet}'", params={"valueRenderOption": "UNFORMATTED_VALUE"})
         response.raise_for_status()
         return response.json().get("values", [])
 
@@ -416,9 +414,7 @@ def main() -> int:
     sheets = spreadsheet.sheets()
     logged = {row[0] for row in spreadsheet.values(LOG_SHEET)[1:] if row} if LOG_SHEET in sheets else set()
 
-    pull_requests = [
-        pr for pr in fetch_merged_pull_requests(os.environ["GITHUB_TOKEN"], since) if pr.url not in logged
-    ]
+    pull_requests = [pr for pr in fetch_merged_pull_requests(os.environ["GITHUB_TOKEN"], since) if pr.url not in logged]
     if not pull_requests:
         print(f"No new merged pull requests since {since}.")
         return 0

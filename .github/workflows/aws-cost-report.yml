@@ -35,13 +35,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-
-      - name: Install Dependencies
-        run: pip install -r cost-report/requirements.txt
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -61,9 +56,9 @@ jobs:
         run: |
           if [[ "$DRY_RUN" == "true" ]]; then
             # The report itself isn't printed, since this repository's logs are public.
-            python cost-report/collect.py --dry-run > "$RUNNER_TEMP/report.json"
+            uv run --frozen --no-default-groups --group cost-report cost-report/collect.py --dry-run > "$RUNNER_TEMP/report.json"
             head -1 "$RUNNER_TEMP/report.json"
             grep -c "Couldn't check" "$RUNNER_TEMP/report.json" | xargs echo "Checks that failed:"
           else
-            python cost-report/collect.py
+            uv run --frozen --no-default-groups --group cost-report cost-report/collect.py
           fi
