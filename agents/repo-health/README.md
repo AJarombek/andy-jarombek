@@ -8,7 +8,9 @@ problems and outdated dependencies, languages and runtimes in my non-archived re
 3. Starts up to five agents in parallel, each fixing one open `repo-health` issue and opening a pull request.
 4. Emails the pull requests.
 
-The routine's prompt only says to follow [PROMPT.md](PROMPT.md), so changes to the agent's behavior are made there.
+The [routine](https://claude.ai/code/routines/trig_01CBZ8kE91ypv6SQP3F3duNQ) (`trig_01CBZ8kE91ypv6SQP3F3duNQ`, model
+`claude-opus-5-6`) only says to follow [PROMPT.md](PROMPT.md), so changes to the agent's behavior are made there.  Its
+only connector is Gmail.
 
 ### Setup
 
