@@ -67,6 +67,12 @@ the repository's path, the issue's number, title and body, and these rules:
   complete change, finishing every caller, test and fixture it touches.
 - Read the repository's `AGENTS.md` or `CLAUDE.md` and follow it, including its contributing rules and pull request
   template. Behavior must not change: this is a refactor.
+- Give every file you create or edit a header comment, if its format supports comments and it has none: a
+  one-line description, `Author: Andrew Jarombek` and `Date: M/D/YYYY`, in the comment style the repository
+  already uses for that file type (JavaScript and TypeScript use `@author` and `@since`). Date a new file today,
+  and an existing one with its first commit
+  (`git log --diff-filter=A --follow --format=%ad --date=format:%-m/%-d/%Y -- <file> | tail -1`). Don't change
+  existing headers, and skip JSON, lock, generated, vendored and Markdown files.
 - Work on a new branch named `simplify/<issue number>-<short-name>`. Never commit to or push the default branch.
 - Run the repository's tests, linters and formatters before and after the change. Fix what you broke. Don't remove
   or weaken tests or checks to make them pass.

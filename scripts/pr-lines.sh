@@ -8,6 +8,8 @@
 # language count as "Other".
 #
 # Usage: scripts/pr-lines.sh [BASE]
+# Author: Andrew Jarombek
+# Date: 12/22/2026
 
 set -euo pipefail
 
