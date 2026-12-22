@@ -60,7 +60,10 @@ jobs:
           DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: |
           if [[ "$DRY_RUN" == "true" ]]; then
-            python cost-report/collect.py --dry-run | head -1
+            # The report itself isn't printed, since this repository's logs are public.
+            python cost-report/collect.py --dry-run > "$RUNNER_TEMP/report.json"
+            head -1 "$RUNNER_TEMP/report.json"
+            grep -c "Couldn't check" "$RUNNER_TEMP/report.json" | xargs echo "Checks that failed:"
           else
             python cost-report/collect.py
           fi

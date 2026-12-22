@@ -82,7 +82,11 @@ resource "aws_iam_role_policy" "costs" {
           "ecr:DescribeImages",
           "ecr:GetLifecyclePolicy",
           "ec2:DescribeRegions",
-          "s3:GetBucketLocation"
+          "kms:DescribeKey",
+          "kms:ListKeys",
+          "s3:GetBucketLocation",
+          # Names and metadata only; GetSecretValue isn't allowed.
+          "secretsmanager:ListSecrets"
         ]
         Resource = "*"
       }

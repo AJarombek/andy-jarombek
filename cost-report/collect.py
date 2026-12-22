@@ -364,6 +364,17 @@ def global_resources(session) -> list[list]:
     return rows
 
 
+def checked(region: str, service: str, check) -> list[list]:
+    """Run one check, turning an AWS error (such as a missing permission) into a row instead of failing the report."""
+    from botocore.exceptions import ClientError
+
+    try:
+        return check()
+    except ClientError as error:
+        code = error.response.get("Error", {}).get("Code", "Error")
+        return [[region, service, "", "", "", f"Couldn't check: {code}"]]
+
+
 def collect(session, today: datetime.date) -> dict[str, list[list]]:
     """Every tab's rows."""
     ce = session.client("ce", region_name=GLOBAL_REGION)
@@ -407,15 +418,19 @@ def collect(session, today: datetime.date) -> dict[str, list[list]]:
 
     resources = []
     for region in regions:
-        resources += ec2_resources(session.client("ec2", region_name=region), region, today)
-        resources += load_balancer_resources(session.client("elbv2", region_name=region), region)
-        resources += rds_resources(session.client("rds", region_name=region), region)
-        resources += ecs_resources(session.client("ecs", region_name=region), region)
-        resources += ecr_resources(session.client("ecr", region_name=region), region)
-        resources += log_resources(session.client("logs", region_name=region), region)
-        resources += lambda_resources(session.client("lambda", region_name=region), region)
-        resources += flat_fee_resources(session, region)
-    resources += global_resources(session)
+        checks = [
+            ("EC2", lambda: ec2_resources(session.client("ec2", region_name=region), region, today)),
+            ("ELB", lambda: load_balancer_resources(session.client("elbv2", region_name=region), region)),
+            ("RDS", lambda: rds_resources(session.client("rds", region_name=region), region)),
+            ("ECS", lambda: ecs_resources(session.client("ecs", region_name=region), region)),
+            ("ECR", lambda: ecr_resources(session.client("ecr", region_name=region), region)),
+            ("CloudWatch Logs", lambda: log_resources(session.client("logs", region_name=region), region)),
+            ("Lambda", lambda: lambda_resources(session.client("lambda", region_name=region), region)),
+            ("Secrets Manager and KMS", lambda: flat_fee_resources(session, region)),
+        ]
+        for service, check in checks:
+            resources += checked(region, service, check)
+    resources += checked("global", "Route 53, CloudFront and S3", lambda: global_resources(session))
 
     summary = [
         ["Field", "Value"],
