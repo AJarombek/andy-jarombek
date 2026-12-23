@@ -1,14 +1,11 @@
 # Add the lines coded in newly merged pull requests to the CodeHub spreadsheet.  See codehub/README.md.
+# The CodeHub routine (agents/codehub) runs it daily, after checking each pull request's Lines Coded table.
 # Author: Andrew Jarombek
 # Date: 12/22/2026
 
 name: CodeHub
 
 on:
-  schedule:
-    # Daily at 1 AM Eastern (2 AM during daylight saving time).
-    - cron: "0 6 * * *"
-
   workflow_dispatch:
     inputs:
       since:
