@@ -45,8 +45,9 @@ Then decide:
 - **No Lines Coded table, or a table that doesn't match what you computed** (ignoring `Other` and `Total`): in a
   repository owned by `AJarombek`, replace the description's Lines Coded section (from its last `Lines Coded` heading
   to the next heading or the end) with `### Lines Coded` and the table you computed, using `gh pr edit <URL>
-  --body-file <file>`. Change nothing else in the description. In anyone else's repository, skip it with the reason
-  `Not my repository`.
+  --body-file <file>`. Change nothing else in the description. In an archived repository, whose descriptions can't be
+  edited, skip it with the reason `Archived; its table can't be corrected`. In anyone else's repository, skip it with
+  the reason `Not my repository`.
 - **Matches**: count it as is.
 
 Hold the whole update, changing nothing in CodeHub, if any of these are true:

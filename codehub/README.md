@@ -51,3 +51,6 @@ gh workflow run codehub.yml -f since=2026-12-21 -f skip="https://github.com/AJar
 **December 22nd, 2026** - Backfilled the pull requests merged that day.  `family` #3–#6 were already entered by hand,
 and `jarombek-com` #103's table includes #93, #100 and #101, so [skips.txt](skips.txt) records them without adding
 their lines.
+
+**December 23rd, 2026** - The pull requests merged December 16th–21st, before this automation, were entered by hand,
+so [skips.txt](skips.txt) records them without adding their lines.
