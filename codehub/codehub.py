@@ -261,9 +261,11 @@ def plan_update(values: list[list], sheet_id: int, deltas: dict[tuple[str, int],
         current = 0
         if old_row is not None and old_col is not None and old_col < len(values[old_row]):
             current = number(values[old_row][old_col])
-        new = current + delta
+        # A language never has fewer than 0 lines in a year, however much a pull request deletes.
+        new = max(0, current + delta)
+        change = f"{delta:+d}" if new == current + delta else f"{new - current:+g} of {delta:+d}"
         plan.requests.append(update_cell(sheet_id, row, col, new))
-        plan.changes.append(f"{language} {year}: {current:g} → {new:g} ({delta:+d})")
+        plan.changes.append(f"{language} {year}: {current:g} → {new:g} ({change})")
 
     return plan
 
