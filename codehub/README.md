@@ -12,7 +12,8 @@ double count, and emails the result.
 ### Rules
 
 * **Other** and **Total** are ignored.
-* Negative counts are subtracted, so a pull request that mostly deletes code lowers that language's total.
+* Negative counts are subtracted, so a pull request that mostly deletes code lowers that language's total.  A language's
+  count for a year never goes below 0.
 * `pr-lines.sh` names that CodeHub spells differently are renamed: **Shell** → **Bash**, **Makefile** → **Make**.
 * The year is the year the pull request merged in Eastern Time.
 * Pull requests in [skips.txt](skips.txt) are recorded as skipped without adding their lines.

@@ -126,6 +126,15 @@ class TestPlanUpdate(unittest.TestCase):
         self.assertEqual(388 + 317 + 30, evaluate(grid, "D10"))
         self.assertEqual("=C3+D3", grid[2][4], "row totals are left alone")
 
+    def test_never_goes_below_zero(self) -> None:
+        plan = codehub.plan_update(sheet(), 0, {("HCL", 2026): -1000, ("Zig", 2026): -5})
+        grid = apply(sheet(), plan.requests)
+
+        self.assertEqual(0, evaluate(grid, "D4"))
+        self.assertEqual(0, evaluate(grid, "D6"))
+        self.assertEqual(500 + 30, evaluate(grid, "D11"))
+        self.assertIn("HCL 2026: 200 → 0 (-200 of -1000)", plan.changes)
+
     def test_adds_a_new_language_inside_the_totals(self) -> None:
         plan = codehub.plan_update(sheet(), 0, {("Rattle", 2026): 235})
         grid = apply(sheet(), plan.requests)
