@@ -270,6 +270,17 @@ def plan_update(values: list[list], sheet_id: int, deltas: dict[tuple[str, int],
     return plan
 
 
+# Repositories renamed after their pull requests were logged, and the names they were logged under.
+RENAMED_REPOSITORIES = {"AJarombek/jarombek-capital-archive": "AJarombek/jarombek-capital"}
+
+
+def logged_url(url: str) -> str:
+    """The URL a pull request had before its repository was renamed, so that it isn't counted again."""
+    for new, old in RENAMED_REPOSITORIES.items():
+        url = url.replace(f"github.com/{new}/", f"github.com/{old}/")
+    return url
+
+
 @dataclass
 class PullRequest:
     url: str
@@ -303,7 +314,8 @@ def fetch_merged_pull_requests(token: str, since: datetime.date) -> list[PullReq
         response.raise_for_status()
         items = response.json()["items"]
         pull_requests += [
-            PullRequest(item["html_url"], item["pull_request"]["merged_at"], item["body"] or "") for item in items
+            PullRequest(logged_url(item["html_url"]), item["pull_request"]["merged_at"], item["body"] or "")
+            for item in items
         ]
         if len(items) < 100:
             break
@@ -414,9 +426,14 @@ def main() -> int:
 
     spreadsheet = Spreadsheet()
     sheets = spreadsheet.sheets()
-    logged = {row[0] for row in spreadsheet.values(LOG_SHEET)[1:] if row} if LOG_SHEET in sheets else set()
+    # A new repository can reuse an old one's URLs, so the merge time tells their pull requests apart.
+    logged = {tuple(row[:2]) for row in spreadsheet.values(LOG_SHEET)[1:] if row} if LOG_SHEET in sheets else set()
 
-    pull_requests = [pr for pr in fetch_merged_pull_requests(os.environ["GITHUB_TOKEN"], since) if pr.url not in logged]
+    pull_requests = [
+        pr
+        for pr in fetch_merged_pull_requests(os.environ["GITHUB_TOKEN"], since)
+        if (pr.url, pr.merged_at) not in logged
+    ]
     if not pull_requests:
         print(f"No new merged pull requests since {since}.")
         return 0

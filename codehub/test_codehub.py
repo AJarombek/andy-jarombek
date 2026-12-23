@@ -117,6 +117,21 @@ class TestMergedYear(unittest.TestCase):
         self.assertEqual(2027, codehub.merged_year("2027-01-01T06:00:00Z"))
 
 
+class TestLoggedUrl(unittest.TestCase):
+    def test_uses_the_name_a_renamed_repository_was_logged_under(self) -> None:
+        self.assertEqual(
+            "https://github.com/AJarombek/jarombek-capital/pull/187",
+            codehub.logged_url("https://github.com/AJarombek/jarombek-capital-archive/pull/187"),
+        )
+
+    def test_leaves_other_repositories_alone(self) -> None:
+        for url in (
+            "https://github.com/AJarombek/jarombek-capital/pull/4",
+            "https://github.com/AJarombek/family/pull/3",
+        ):
+            self.assertEqual(url, codehub.logged_url(url))
+
+
 class TestPlanUpdate(unittest.TestCase):
     def test_adds_and_subtracts_existing_languages(self) -> None:
         grid = apply(sheet(), codehub.plan_update(sheet(), 0, {("HCL", 2026): 117, ("Python", 2026): -112}).requests)
