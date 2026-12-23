@@ -9,6 +9,12 @@ Every change lands through a pull request:
 3. Merge once every check on the PR passes (`gh pr checks <number> --watch`). `main` requires the **Test** workflow's
    `codehub`, `cost-report` and `lint` jobs.
 
+### Merging into `main`
+
+Squash and merge every pull request into `main` in all of my repositories (`gh pr merge <number> --squash
+--delete-branch`), so each PR is one commit on `main`. Don't create merge commits or rebase-merge. To undo a PR, revert
+its squashed commit (`git revert <commit>`) in a new PR.
+
 ## File headers
 
 Every file whose format supports comments starts with a header comment: a one-line description of the file,

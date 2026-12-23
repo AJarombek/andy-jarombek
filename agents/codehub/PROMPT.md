@@ -33,9 +33,9 @@ For each pull request in the preview, find the lines it actually changed:
    `gh repo clone`. Fetch the merge commit if it's missing: `git fetch origin <merge commit>`.
 2. `gh pr view <URL> --json baseRefName,mergeCommit,commits,body` gives its base branch, merge commit and description.
 3. In the repository, check out the merge commit (`git checkout --detach <merge commit>`) and run its
-   `scripts/pr-lines.sh <base>`, or `andy-jarombek`'s copy if it has none. `<base>` is `<merge commit>^1`, except for
-   a rebase merge (the merge commit has one parent and the pull request had several commits), where it's
-   `<merge commit>~<number of commits>`.
+   `scripts/pr-lines.sh <base>`, or `andy-jarombek`'s copy if it has none. `<base>` is `<merge commit>^1`. Pull requests are
+   squash-merged, so the merge commit is the whole pull request; for an older merge commit, `^1` is the base branch
+   too.
 
 Then decide:
 
