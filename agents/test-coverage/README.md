@@ -1,13 +1,14 @@
 ### Overview
 
 A Claude Code routine that runs weekly on Saturdays at 6 AM Eastern (11:00 UTC). It looks for code in my non-archived
-repositories, except `morning-programs`, that lacks unit, integration, end-to-end or smoke tests, ranked by risk rather
+repositories, except `morning-programs`, that lacks unit, integration, end-to-end, smoke or soak tests, ranked by risk rather
 than coverage percentage.
 
 1. Creates a GitHub issue for each gap, labeled `test-coverage`.
 2. Starts up to five agents in parallel, at most two per repository, each writing the tests for one open
    `test-coverage` issue with the repository's own frameworks. They don't change production code, never test against
-   production except read-only smoke tests, and squash-merge their pull requests once the checks pass.
+   production except read-only smoke tests (Locust soak tests run against the app started in CI, on a weekly
+   schedule), and squash-merge their pull requests once the checks pass.
 3. A new test that fails because the code is wrong is left out and becomes a `bug` issue instead.
 4. Emails the new issues, the merged tests, and anything that needs me.
 
