@@ -81,6 +81,9 @@ the repository's path, the issue's number, title and body, and these rules:
 - Open a pull request with `gh pr create`. Its body starts with `Fixes #<issue number>`, includes the review's verdict,
   and if the repository has `scripts/pr-lines.sh`, ends with that script's **Lines Coded** table, which must cover only
   this pull request's changes (it's counted in Andy's CodeHub spreadsheet after merging).
+- If the change increases what Andy pays (see **Cost increases** in `andy-jarombek/AGENTS.md`), label the pull
+  request `cost-increase` and add a **Cost Increase** section to its description with what will cost more and the
+  estimated monthly increase.
 - Don't merge pull requests, close issues, change repository settings, run deploy workflows, or apply infrastructure.
 - If the change can't be finished, push nothing, comment on the issue with what's blocking it, and report back.
 - Report back with the pull request's URL, or why there isn't one.
@@ -91,4 +94,4 @@ Wait for every agent to finish. For each pull request, check that it exists and 
 
 Send the second email to `andrew@jarombek.com`, with the subject `Code simplification <YYYY-MM-DD>: <N> pull requests`.
 For each issue you worked on, give the issue's link and either the pull request's link, its line change, its review
-verdict and CI status, or why it wasn't fixed.
+verdict and CI status (and its estimated monthly increase if it's labeled `cost-increase`), or why it wasn't fixed.
