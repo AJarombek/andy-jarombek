@@ -101,6 +101,12 @@ agent the repository's path, the issue's number, title and body, and these rules
   coverage before and after where you measured it (for a soak test, its load, duration and thresholds), and if the repository has `scripts/pr-lines.sh`, ends with that
   script's **Lines Coded** table, which must cover only this pull request's changes (it's counted in Andy's CodeHub
   spreadsheet after merging).
+- **Cost increases.** If the change increases what Andy pays (see **Cost increases** in `andy-jarombek/AGENTS.md`),
+  don't merge, or deploy it, even when every check passes. Label the pull request and its issue
+  `cost-increase`, add a **Cost Increase** section to the description with what will cost more, the estimated
+  monthly increase at list prices and why it's worth it, and report it as waiting for Andy's approval.
+  New workflows or schedules in a private repository (`jarombek-capital`, `family`, `saints-xctf-database`), such
+  as soak tests, use paid GitHub Actions minutes.
 - **Merge.** Wait for every check with `gh pr checks <number> --watch`. If a check fails because of your change, fix
   it and push again. If checks fail or never start for a reason outside your change (GitHub billing, disabled
   workflows, an unrelated flaky test), don't merge: comment the reason on the pull request and report it. A repository
@@ -117,7 +123,8 @@ Wait for every agent to finish, then check each pull request and its merge yours
 
 Send one email with the Gmail connector to `andrew@jarombek.com`, with the subject
 `Test coverage <YYYY-MM-DD>: <N> issues, <M> pull requests merged`. List first anything that needs Andy: pull requests
-left open and why, and `bug` issues the new tests found. Then the issues created this week by repository, highest risk
+left open and why, `cost-increase` pull requests waiting for his approval with their estimated monthly increase,
+and `bug` issues the new tests found. Then the issues created this week by repository, highest risk
 first, each with its kind, title and link. Then, for each issue worked on, its link, the pull request's link, the cases
 added, the coverage change where measured, and whether it was merged. End with the open `test-coverage` issues from
 earlier weeks. If you found nothing new, send the email anyway and say so.

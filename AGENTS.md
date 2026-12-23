@@ -15,6 +15,32 @@ Squash and merge every pull request into `main` in all of my repositories (`gh p
 --delete-branch`), so each PR is one commit on `main`. Don't create merge commits or rebase-merge. To undo a PR, revert
 its squashed commit (`git revert <commit>`) in a new PR.
 
+## Cost increases
+
+In all of my repositories, a change that increases what I pay needs my explicit approval before it's merged, deployed
+or applied. Agents never merge, deploy or apply one on their own, even when every check passes; the change waits until
+I approve it: an approving review or comment from me (`AJarombek`) on the pull request, or my say-so in the
+conversation. After that, it merges and deploys like any other change.
+
+Cost increases include:
+
+- New or bigger cloud resources: instances, containers or tasks, databases, load balancers, NAT gateways, public IPs,
+  KMS keys, secrets, storage, and higher instance classes, memory or replica counts.
+- Usage that grows: longer log or backup retention, more frequent schedules, more invocations, and paid API or model
+  calls (such as Bedrock).
+- New paid services, plans or subscriptions.
+- More GitHub Actions minutes in a private repository (`jarombek-capital`, `family`, `saints-xctf-database`): a new
+  workflow, a more frequent schedule, or a longer job.
+
+When a change increases cost, or might:
+
+1. Label its pull request (and issue, if there is one) `cost-increase`, creating the label if it's missing.
+2. Add a **Cost Increase** section to the description: what will cost more, the estimated monthly increase at list
+   prices, and why it's worth it.
+3. Leave the pull request open for me, and say that it's waiting for my approval wherever you report on the work.
+
+Changes that lower or don't change costs don't need this.
+
 ## File headers
 
 Every file whose format supports comments starts with a header comment: a one-line description of the file,

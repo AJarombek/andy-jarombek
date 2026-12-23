@@ -101,6 +101,11 @@ agent the repository's path, the issue's number, title and body, and these rules
 
 **Merge.** Wait for every check with `gh pr checks <number> --watch`.
 
+- **Cost increases.** If the change increases what Andy pays (see **Cost increases** in `andy-jarombek/AGENTS.md`),
+  don't merge, deploy or apply it, even when every check passes. Label the pull request and its issue
+  `cost-increase`, add a **Cost Increase** section to the description with what will cost more, the estimated
+  monthly increase at list prices and why it's worth it, and report it as waiting for Andy's approval. Once
+  `AJarombek` has approved it with a review or a comment on the pull request, continue as usual.
 - If a check fails because of your change, fix it and push again.
 - If checks fail or never start for a reason outside your change (GitHub billing, disabled workflows, invalid
   credentials, an unrelated flaky test), don't merge. Comment the reason on the pull request and report it.
@@ -138,6 +143,7 @@ Wait for every agent to finish, then check each one's pull request, merge and de
 
 Send the second email to `andrew@jarombek.com`, with the subject
 `Repo health <YYYY-MM-DD>: <N> fixes merged, <M> deployed`. List first anything that needs Andy: pull requests left
-open and why, issues labeled `needs-deploy` with what to apply, and any revert. Then, for each issue you worked on,
+open and why, `cost-increase` pull requests waiting for his approval with their estimated monthly increase, issues
+labeled `needs-deploy` with what to apply, and any revert. Then, for each issue you worked on,
 give the issue's link, the pull request's link, a one-line summary of the change, and whether it's merged, deployed
 and verified, with the deploy run's link.
