@@ -50,7 +50,7 @@ yarn build
    `gh pr create`. Follow `.github/pull_request_template.md` if there is one. The body lists the languages updated and
    added, and the biggest changes, and ends with the output of `scripts/pr-lines.sh` under a **Lines Coded** heading.
 2. Wait for its checks with `gh pr checks --watch`. If any fail, stop: leave the pull request open and report it.
-3. Merge it with `gh pr merge --merge --delete-branch`.
+3. Squash and merge it with `gh pr merge --squash --delete-branch`.
 4. Deploy: `gh workflow run deploy-website.yaml --ref main`, then wait for that run with `gh run watch --exit-status`.
    If the deploy fails, report it.
 

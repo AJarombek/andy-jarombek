@@ -106,7 +106,7 @@ agent the repository's path, the issue's number, title and body, and these rules
   credentials, an unrelated flaky test), don't merge. Comment the reason on the pull request and report it.
 - A repository with no checks at all can be merged when its tests and linters passed locally.
 - When every check passes, update the branch if it's behind (`gh pr update-branch`) and wait for the checks again,
-  then merge with `gh pr merge --merge --delete-branch`. Never use `--admin`, force-push, or change branch protection.
+  then squash and merge with `gh pr merge --squash --delete-branch`. Never use `--admin`, force-push, or change branch protection.
 
 **Deploy.** If the change affects something that's deployed (a website, an API, a Lambda function, infrastructure),
 deploy it from the default branch after merging, with the repository's own deploy workflow (`gh workflow run ... --ref
@@ -122,9 +122,9 @@ main`, then `gh run watch --exit-status`). If another run of that workflow is in
   deployed.
 - Never run the **Deploy SQL Script** workflow, a destroy action, or a deploy unrelated to your change.
 
-**Verify.** After deploying, confirm the merge commit's workflow runs pass (`gh run list --commit <sha>`) and that what
+**Verify.** After deploying, confirm the squashed commit's workflow runs pass (`gh run list --commit <sha>`) and that what
 you deployed works: the site or API responds, the function's new version is live. If the deploy fails or breaks it,
-revert: open a pull request with `git revert -m 1 <merge commit>`, merge it once its checks pass, deploy again, reopen
+revert: open a pull request with `git revert <squashed commit>` (`git revert -m 1` if it was an older merge commit), merge it once its checks pass, deploy again, reopen
 the issue with what happened, and report it.
 
 - If the fix can't be finished, push nothing, comment on the issue with what you found and what's blocking it, and
