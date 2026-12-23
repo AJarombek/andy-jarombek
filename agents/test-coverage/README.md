@@ -1,0 +1,29 @@
+### Overview
+
+A Claude Code routine that runs weekly on Saturdays at 6 AM Eastern (11:00 UTC). It looks for code in my non-archived
+repositories, except `morning-programs`, that lacks unit, integration, end-to-end or smoke tests, ranked by risk rather
+than coverage percentage.
+
+1. Creates a GitHub issue for each gap, labeled `test-coverage`.
+2. Starts up to five agents in parallel, at most two per repository, each writing the tests for one open
+   `test-coverage` issue with the repository's own frameworks. They don't change production code, never test against
+   production except read-only smoke tests, and squash-merge their pull requests once the checks pass.
+3. A new test that fails because the code is wrong is left out and becomes a `bug` issue instead.
+4. Emails the new issues, the merged tests, and anything that needs me.
+
+The [routine](https://claude.ai/code/routines/trig_01BoRyfXm5vvgFqPL2ymvX3C) (`trig_01BoRyfXm5vvgFqPL2ymvX3C`, model `claude-opus-5-6`) only says to follow
+[PROMPT.md](PROMPT.md).
+
+### Setup
+
+| What | Where |
+|------|-------|
+| GitHub | Connected to my Claude account, with the `workflow` scope, so tests can be added to CI workflows. |
+| Gmail | Attached to the routine, for the email. |
+| Repositories | Listed as the routine's sources, like Repo Health. |
+
+### Files
+
+| Filename    | Description                                  |
+|-------------|----------------------------------------------|
+| `PROMPT.md` | The agent's instructions, read on every run. |
