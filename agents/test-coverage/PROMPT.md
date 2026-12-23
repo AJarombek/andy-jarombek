@@ -18,7 +18,7 @@ For each repository, read its `AGENTS.md` or `CLAUDE.md`, README and CI workflow
 measure what you can: run its tests with coverage (`pytest --cov`, `jest --coverage`, `vitest --coverage`,
 `go test -cover`, or the repository's own coverage command) and note which suites CI runs and when.
 
-Look for gaps of four kinds:
+Look for gaps of five kinds:
 
 - **Unit tests**: logic with branches, parsing, calculations, validation, error handling and security checks
   (authorization, input validation) that no test exercises.
@@ -28,6 +28,9 @@ Look for gaps of four kinds:
   walks through.
 - **Smoke tests**: deployed websites, APIs and functions with nothing that checks they're up after a deploy or on a
   schedule.
+- **Soak tests**: APIs and web servers with no [Locust](https://locust.io) test that holds a realistic load on them for a
+  long time, to catch memory leaks, connection or file handle exhaustion, growing latency and errors that only appear
+  after hours of traffic.
 
 Rank by risk, not by coverage percentage: code that handles money, authentication, personal data or deploys, code that
 changed often in the last six months (`git log --since=6.months --name-only`), and code with a history of bug fixes
@@ -43,7 +46,7 @@ skip gaps that are already tracked or that an open pull request already covers.
 
 Create the `test-coverage` label if it's missing. Each issue body has:
 
-- **Kind:** unit, integration, end-to-end or smoke.
+- **Kind:** unit, integration, end-to-end, smoke or soak.
 - **Risk:** High, Medium or Low, and one sentence on what could break unnoticed.
 - **Gap:** the untested code, with file paths and line numbers, and its current coverage if you measured it.
 - **Tests:** the cases to add, where they go, and the framework the repository already uses.
@@ -74,6 +77,14 @@ agent the repository's path, the issue's number, title and body, and these rules
 - **End-to-end tests** run against the app started locally (or in CI), never against production.
 - **Smoke tests** may call deployed public endpoints, but only read: no signing in, no writes, no emails or texts,
   and no load. Run them from the repository's deploy workflow after it deploys, or on a schedule.
+- **Soak tests** use Locust, in a `locustfile.py` that models the main traffic (weighted tasks for the busiest
+  endpoints, realistic wait times). They run headless (`locust --headless --users ... --spawn-rate ... --run-time ...`)
+  against the app and its dependencies started locally or in CI, such as with the repository's Docker Compose file,
+  never against production or any shared environment. Run them from a separate workflow on a weekly schedule and on
+  `workflow_dispatch`, with a run time of at least 30 minutes and a job timeout above it, not on every pull request.
+  The run fails on thresholds checked at the end (error rate, 95th percentile latency) and on resource growth, such as
+  the app container's memory from `docker stats`, between the first and last ten minutes. Before merging, run it once
+  for a few minutes to check it works.
 - If CI doesn't run the new tests, add them to the repository's existing test workflow, with
   `permissions: contents: read` and actions pinned to commit SHAs.
 - Give every file you create or edit a header comment, if its format supports comments and it has none: a
@@ -87,7 +98,7 @@ agent the repository's path, the issue's number, title and body, and these rules
   current code. If a new test fails because the code is wrong, leave that test out, and create an issue labeled
   `bug` and `test-coverage` with the failing case, the expected and actual results, and the test that shows it.
 - Open a pull request with `gh pr create`. Its body starts with `Fixes #<issue number>`, lists the cases added and the
-  coverage before and after where you measured it, and if the repository has `scripts/pr-lines.sh`, ends with that
+  coverage before and after where you measured it (for a soak test, its load, duration and thresholds), and if the repository has `scripts/pr-lines.sh`, ends with that
   script's **Lines Coded** table, which must cover only this pull request's changes (it's counted in Andy's CodeHub
   spreadsheet after merging).
 - **Merge.** Wait for every check with `gh pr checks <number> --watch`. If a check fails because of your change, fix
