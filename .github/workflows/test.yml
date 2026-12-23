@@ -29,6 +29,11 @@ jobs:
         working-directory: codehub
         run: uv run --frozen --no-default-groups python -m unittest -v
 
+      # pr-lines.sh prints the Lines Coded table that CodeHub reads.
+      - name: Test pr-lines.sh
+        working-directory: scripts
+        run: uv run --frozen --no-default-groups python -m unittest -v test_pr_lines
+
   cost-report:
     runs-on: ubuntu-latest
     timeout-minutes: 5
