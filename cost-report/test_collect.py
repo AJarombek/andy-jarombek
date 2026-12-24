@@ -163,14 +163,14 @@ class TestEc2Resources(unittest.TestCase):
                 "Snapshots": [{"VolumeSize": 8, "StartTime": old}, {"VolumeSize": 30, "StartTime": recent}]
             },
         )
-        rows = collect.ec2_resources(ec2, "us-east-1", datetime.date(2026, 12, 22))
+        rows = collect.ec2_resources(ec2, datetime.date(2026, 12, 22))
 
-        self.assertEqual(["vol-1", "eipalloc-1", "i-1", "1 snapshots"], [row[2] for row in rows])
-        self.assertEqual(10.0, rows[0][4])
-        self.assertEqual(collect.PUBLIC_IPV4_MONTH, rows[1][4])
-        self.assertIn("Stopped", rows[2][5])
-        self.assertEqual(0.4, rows[3][4])
-        self.assertTrue(all(len(row) == len(collect.RESOURCE_HEADER) for row in rows))
+        self.assertEqual(["vol-1", "eipalloc-1", "i-1", "1 snapshots"], [row[1] for row in rows])
+        self.assertEqual(10.0, rows[0][3])
+        self.assertEqual(collect.PUBLIC_IPV4_MONTH, rows[1][3])
+        self.assertIn("Stopped", rows[2][4])
+        self.assertEqual(0.4, rows[3][3])
+        self.assertTrue(all(len(row) == len(collect.RESOURCE_HEADER) - 1 for row in rows))
 
 
 class TestLogResources(unittest.TestCase):
@@ -184,10 +184,8 @@ class TestLogResources(unittest.TestCase):
                 ]
             }
         )
-        rows = collect.log_resources(logs, "us-east-1")
-        self.assertEqual(
-            [["us-east-1", "CloudWatch Logs", "/aws/lambda/big", "2.00 GB stored", 0.06, "Never expires"]], rows
-        )
+        rows = collect.log_resources(logs)
+        self.assertEqual([["CloudWatch Logs", "/aws/lambda/big", "2.00 GB stored", 0.06, "Never expires"]], rows)
 
 
 class TestLoadBalancerResources(unittest.TestCase):
@@ -214,12 +212,12 @@ class TestLoadBalancerResources(unittest.TestCase):
                 ]
             },
         )
-        rows = collect.load_balancer_resources(elbv2, "us-east-1")
+        rows = collect.load_balancer_resources(elbv2)
 
         self.assertEqual(
             [
-                ["us-east-1", "ELB", "idle", "application x", collect.LOAD_BALANCER_MONTH, "No healthy targets"],
-                ["us-east-1", "ELB", "busy", "network y", collect.LOAD_BALANCER_MONTH, "2 healthy targets"],
+                ["ELB", "idle", "application x", collect.LOAD_BALANCER_MONTH, "No healthy targets"],
+                ["ELB", "busy", "network y", collect.LOAD_BALANCER_MONTH, "2 healthy targets"],
             ],
             rows,
         )
@@ -246,10 +244,10 @@ class TestRdsResources(unittest.TestCase):
                 "DBSnapshots": [{"AllocatedStorage": 20}, {"AllocatedStorage": 30}] if SnapshotType == "manual" else []
             },
         )
-        rows = collect.rds_resources(rds, "us-east-1")
+        rows = collect.rds_resources(rds)
 
-        self.assertEqual("db.t4g.micro mysql 8.4.7, 20 GB gp3, Multi-AZ, available", rows[0][3])
-        self.assertEqual(["us-east-1", "RDS", "2 manual snapshots", "50 GB allocated", 4.75], rows[1][:5])
+        self.assertEqual("db.t4g.micro mysql 8.4.7, 20 GB gp3, Multi-AZ, available", rows[0][2])
+        self.assertEqual(["RDS", "2 manual snapshots", "50 GB allocated", 4.75], rows[1][:4])
 
 
 class TestEcsResources(unittest.TestCase):
@@ -272,12 +270,12 @@ class TestEcsResources(unittest.TestCase):
             },
             describe_task_definition={"taskDefinition": {"cpu": "256", "memory": "512"}},
         )
-        rows = collect.ecs_resources(ecs, "us-east-1")
+        rows = collect.ecs_resources(ecs)
 
         groups = [len(kwargs["services"]) for operation, kwargs in ecs.calls if operation == "describe_services"]
         self.assertEqual([10, 10, 3], groups)
         self.assertEqual(23, len(rows))
-        self.assertEqual(["us-east-1", "ECS", "web/svc0", "1/1 tasks, 256 CPU, 512 MB, FARGATE"], rows[0][:4])
+        self.assertEqual(["ECS", "web/svc0", "1/1 tasks, 256 CPU, 512 MB, FARGATE"], rows[0][:3])
 
 
 class TestEcrResources(unittest.TestCase):
@@ -304,7 +302,6 @@ class TestEcrResources(unittest.TestCase):
         self.assertEqual(
             [
                 [
-                    "us-east-1",
                     "ECR",
                     "growing",
                     "2 images, 1.50 GB",
@@ -312,7 +309,7 @@ class TestEcrResources(unittest.TestCase):
                     "No lifecycle policy, so old images are kept forever",
                 ]
             ],
-            collect.ecr_resources(ecr, "us-east-1"),
+            collect.ecr_resources(ecr),
         )
 
 
@@ -329,11 +326,11 @@ class TestLambdaResources(unittest.TestCase):
             paginated=True,
             list_functions=[{"Functions": LAMBDA_FUNCTIONS[:1]}, {"Functions": LAMBDA_FUNCTIONS[1:]}],
         )
-        rows = collect.lambda_resources(unpaginated, "us-east-1")
+        rows = collect.lambda_resources(unpaginated)
 
-        self.assertEqual(rows, collect.lambda_resources(paginated, "us-east-1"))
-        self.assertEqual("python3.14, 128 MB, last modified 2026-12-01", rows[0][3])
-        self.assertEqual("container, 512 MB, last modified 2026-11-02", rows[1][3])
+        self.assertEqual(rows, collect.lambda_resources(paginated))
+        self.assertEqual("python3.14, 128 MB, last modified 2026-12-01", rows[0][2])
+        self.assertEqual("container, 512 MB, last modified 2026-11-02", rows[1][2])
 
 
 class TestFlatFeeResources(unittest.TestCase):
@@ -353,8 +350,8 @@ class TestFlatFeeResources(unittest.TestCase):
         )
         rows = collect.flat_fee_resources(session, "us-east-1")
 
-        self.assertEqual(["us-east-1", "Secrets Manager", "2 secrets", "one, two", 0.8], rows[0][:5])
-        self.assertEqual(["us-east-1", "KMS", "1 customer managed keys", "mine", 1.0], rows[1][:5])
+        self.assertEqual(["Secrets Manager", "2 secrets", "one, two", 0.8], rows[0][:4])
+        self.assertEqual(["KMS", "1 customer managed keys", "mine", 1.0], rows[1][:4])
 
     def test_nothing_to_list(self) -> None:
         self.assertEqual([], collect.flat_fee_resources(FakeSession(), "us-east-1"))
@@ -392,17 +389,23 @@ class TestGlobalResources(unittest.TestCase):
 
         self.assertEqual(
             [
-                ["global", "Route 53", "jarombek.com.", "12 records", 0.5, "$0.50 a month each"],
-                ["global", "Route 53", "internal.", "3 records, private", 0.5, "$0.50 a month each"],
-                ["global", "CloudFront", "E1", "jarombek.com (enabled, All)", "", "Distribution"],
-                ["global", "CloudFront", "E2", " (disabled, PriceClass_100)", "", "Distribution"],
-                ["global", "S3", "bucket", "created 2020-05-01", "", "Bucket"],
+                ["Route 53", "jarombek.com.", "12 records", 0.5, "$0.50 a month each"],
+                ["Route 53", "internal.", "3 records, private", 0.5, "$0.50 a month each"],
+                ["CloudFront", "E1", "jarombek.com (enabled, All)", "", "Distribution"],
+                ["CloudFront", "E2", " (disabled, PriceClass_100)", "", "Distribution"],
+                ["S3", "bucket", "created 2020-05-01", "", "Bucket"],
             ],
             rows,
         )
 
 
 class TestChecked(unittest.TestCase):
+    def test_puts_the_region_first(self) -> None:
+        self.assertEqual(
+            [["us-west-2", "ECR", "repo"], ["us-west-2", "ECR", "other"]],
+            collect.checked("us-west-2", "ECR", lambda client: [["ECR", "repo"], ["ECR", "other"]], "client"),
+        )
+
     def test_an_aws_error_becomes_a_row(self) -> None:
         def denied(*args):
             raise client_error("AccessDeniedException")
