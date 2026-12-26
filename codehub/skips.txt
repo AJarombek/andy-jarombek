@@ -1,4 +1,5 @@
-# Pull requests to record in CodeHub's Merged PRs tab without adding their lines, as URL=REASON.
+# Pull requests to record in CodeHub's Merged PRs tab without adding their lines, as URL=REASON.  An entry applies to
+# the pull request it was written for: once that one is logged, a new pull request that reuses its URL is added.
 # Author: Andrew Jarombek
 # Date: 12/22/2026
 https://github.com/AJarombek/family/pull/3=Entered by hand

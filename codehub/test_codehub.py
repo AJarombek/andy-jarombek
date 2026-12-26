@@ -441,6 +441,29 @@ class TestMain(unittest.TestCase):
 
         self.assert_unchanged(before)
 
+    def test_a_skip_does_not_apply_to_another_pull_request_that_reuses_its_url(self) -> None:
+        url = f"{self.REPOSITORY}/pull/1"
+        self.skip_file.write_text(f"{url}=Entered by hand\n")
+        self.github.merge(url, "2026-12-22T15:00:00Z", table(Python=10))
+        self.run_codehub()
+        self.github.items.clear()
+        self.github.merge(url, "2026-12-24T15:00:00Z", table(Python=7))
+        self.run_codehub()
+
+        self.assertEqual(["Skipped: Entered by hand", "Added"], [row[4] for row in self.log()])
+        self.assertEqual(507, self.cell("D3"))
+
+    def test_a_skip_given_on_the_command_line_applies_to_a_reused_url(self) -> None:
+        url = f"{self.REPOSITORY}/pull/1"
+        self.github.merge(url, "2026-12-22T15:00:00Z", table(Python=10))
+        self.run_codehub()
+        self.github.items.clear()
+        self.github.merge(url, "2026-12-24T15:00:00Z", table(Python=7))
+        self.run_codehub("--skip", f"{url}=Entered by hand")
+
+        self.assertEqual(["Added", "Skipped: Entered by hand"], [row[4] for row in self.log()])
+        self.assertEqual(510, self.cell("D3"))
+
     def test_records_skipped_pull_requests_without_their_lines(self) -> None:
         for n in (1, 2, 3):
             self.github.merge(f"{self.REPOSITORY}/pull/{n}", f"2026-12-24T0{n}:00:00Z", table(Python=n))

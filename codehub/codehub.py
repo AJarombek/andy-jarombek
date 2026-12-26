@@ -392,6 +392,11 @@ class Spreadsheet:
         response.raise_for_status()
 
 
+def parse_skips(entries: list[str]) -> dict[str, str]:
+    """Reasons to skip pull requests, keyed by URL, from URL=REASON entries."""
+    return {url.strip(): reason.strip() for url, reason in (entry.split("=", 1) for entry in entries)}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0].strip())
     parser.add_argument("--since", type=datetime.date.fromisoformat, help="Look at PRs merged on or after this date")
@@ -408,12 +413,17 @@ def main() -> int:
     since = args.since or datetime.date.today() - datetime.timedelta(days=7)
     skip_file = pathlib.Path(__file__).with_name("skips.txt")
     entries = [line for line in skip_file.read_text().splitlines() if line.strip() and not line.startswith("#")]
-    skips = {url.strip(): reason.strip() for url, reason in (skip.split("=", 1) for skip in entries + args.skip)}
 
     spreadsheet = Spreadsheet()
     sheets = spreadsheet.sheets()
     # A new repository can reuse an old one's URLs, so the merge time tells their pull requests apart.
     logged = {tuple(row[:2]) for row in spreadsheet.values(LOG_SHEET)[1:] if row} if LOG_SHEET in sheets else set()
+
+    # An entry in skips.txt is for the pull request it was written for, so once that's logged, another pull request
+    # that reuses its URL is added.  A --skip is for this run's pull requests, so it always applies.
+    logged_urls = {url for url, _ in logged}
+    skips = {url: reason for url, reason in parse_skips(entries).items() if url not in logged_urls}
+    skips |= parse_skips(args.skip)
 
     pull_requests = [
         pr
