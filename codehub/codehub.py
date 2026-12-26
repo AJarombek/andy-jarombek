@@ -154,6 +154,16 @@ def update_cell(sheet_id: int, row: int, col: int, value) -> dict:
     }
 
 
+def insert_dimension(sheet_id: int, dimension: str, start: int, count: int) -> dict:
+    """Insert count empty rows or columns at start, formatted like the one before them."""
+    return {
+        "insertDimension": {
+            "range": {"sheetId": sheet_id, "dimension": dimension, "startIndex": start, "endIndex": start + count},
+            "inheritFromBefore": True,
+        }
+    }
+
+
 def plan_update(values: list[list], sheet_id: int, deltas: dict[tuple[str, int], int]) -> Plan:
     """
     Plan the Sheets API requests that add lines coded to the Language Use sheet.
@@ -178,19 +188,7 @@ def plan_update(values: list[list], sheet_id: int, deltas: dict[tuple[str, int],
     total_column = layout.total_column
     year_columns = dict(layout.year_columns)
     if new_years:
-        plan.requests.append(
-            {
-                "insertDimension": {
-                    "range": {
-                        "sheetId": sheet_id,
-                        "dimension": "COLUMNS",
-                        "startIndex": total_column,
-                        "endIndex": total_column + len(new_years),
-                    },
-                    "inheritFromBefore": True,
-                }
-            }
-        )
+        plan.requests.append(insert_dimension(sheet_id, "COLUMNS", total_column, len(new_years)))
         for offset, year in enumerate(new_years):
             year_columns[year] = total_column + offset
         total_column += len(new_years)
@@ -201,19 +199,7 @@ def plan_update(values: list[list], sheet_id: int, deltas: dict[tuple[str, int],
     rows = dict(layout.languages)
     totals_row = layout.totals_row
     if new_languages:
-        plan.requests.append(
-            {
-                "insertDimension": {
-                    "range": {
-                        "sheetId": sheet_id,
-                        "dimension": "ROWS",
-                        "startIndex": layout.last_row + 1,
-                        "endIndex": layout.last_row + 1 + len(new_languages),
-                    },
-                    "inheritFromBefore": True,
-                }
-            }
-        )
+        plan.requests.append(insert_dimension(sheet_id, "ROWS", layout.last_row + 1, len(new_languages)))
         for offset, language in enumerate(new_languages):
             rows[language] = layout.last_row + 1 + offset
         totals_row += len(new_languages)
