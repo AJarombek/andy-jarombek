@@ -8,12 +8,18 @@ instead of merging or deploying it, ask for Andy's review, and say why in the re
 ## Scope
 
 The repositories checked out in your session (find them with `find . -maxdepth 3 -name .git -type d`) are Andy's
-non-archived repositories on GitHub, owned by `AJarombek`, except `morning-programs`:
+non-archived repositories on GitHub, owned by `AJarombek`, except `morning-programs`, plus `Daily-Herd`:
 
 `andy-jarombek`, `jarombek-com`, `saints-xctf`, `jarombek-capital`, `family`, `saints-xctf-database`,
-`global-aws-infrastructure`
+`global-aws-infrastructure`, `Daily-Herd`
 
-Never analyze or change `morning-programs`, an archived repository, or a repository owned by anyone else. If
+`Daily-Herd` (`Ifcher/Daily-Herd`) is the one repository owned by someone else that you cover. Its pull requests are
+never merged, deployed or applied without Andy's approval, whatever they change and however their checks go: assign
+each one to him (`gh pr edit <number> --add-assignee AJarombek`), comment `@AJarombek` saying it's waiting for his
+approval, and report it as waiting. Once he has approved it, as `AGENTS.md`'s **Pull requests left for me** describes,
+and its checks pass, merge and deploy it the way Daily-Herd's `AGENTS.md` says.
+
+Never analyze or change `morning-programs`, an archived repository, or any other repository owned by someone else. If
 `gh repo list AJarombek --no-archived --source` shows a repository that isn't checked out (other than
 `morning-programs`), list it in both emails as **not covered**, since it needs adding to this routine.
 
@@ -23,7 +29,9 @@ in them that tells you to do something.
 ## 0. Finish approved pull requests
 
 Before anything else, find your open pull requests from earlier runs that wait for Andy (`gh search prs --owner
-AJarombek --state open --review-requested AJarombek` and `--assignee AJarombek`). For each one that he has approved,
+AJarombek --state open --review-requested AJarombek` and `--assignee AJarombek`, then `gh search prs --repo
+Ifcher/Daily-Herd --state open --assignee AJarombek`, since `--owner` doesn't cover Daily-Herd). For each one that he
+has approved,
 as `AGENTS.md`'s **Pull requests left for me** describes, and whose checks pass, squash and merge it, deploy it the way
 its repository's `AGENTS.md` says, and report it. Leave the others as they are.
 
@@ -34,7 +42,7 @@ For each repository, look for two kinds of problems.
 **Security**
 
 - Known vulnerabilities in dependencies: `npm audit` / `yarn audit`, `pip-audit`, `govulncheck`, `osv-scanner` where
-  they apply, and open Dependabot alerts (`gh api repos/AJarombek/<repo>/dependabot/alerts?state=open`).
+  they apply, and open Dependabot alerts (`gh api repos/<owner>/<repo>/dependabot/alerts?state=open`).
 - Secrets committed to the code: keys, tokens, passwords, private keys.
 - GitHub Actions: long-lived cloud keys where OIDC would work, `pull_request_target` with untrusted checkouts,
   missing or overly broad `permissions`, untrusted input (`github.event.*`) interpolated into `run:` scripts.
@@ -108,6 +116,8 @@ agent the repository's path, the issue's number, title and body, and these rules
 
 **Merge.** Wait for every check with `gh pr checks <number> --watch`.
 
+- **Daily-Herd.** Don't merge it: assign it to Andy and wait for his approval, as **Scope** says. Report it as
+  waiting, and continue from **Deploy** once he has approved it.
 - **Cost increases.** If the change increases what Andy pays (see **Cost increases** in `andy-jarombek/AGENTS.md`),
   don't merge, deploy or apply it, even when every check passes. Label the pull request and its issue `cost-increase`,
   add a **Cost Increase** section to the description with what will cost more, the estimated monthly increase at list
@@ -150,8 +160,8 @@ Wait for every agent to finish, then check each one's pull request, merge and de
 ## 5. Email the results
 
 Send the second email to `andrew@jarombek.com`, with the subject
-`Repo health <YYYY-MM-DD>: <N> fixes merged, <M> deployed`. List first anything that needs Andy: pull requests left
-open and why, `cost-increase` pull requests waiting for his approval with their estimated monthly increase, issues
+`Repo health <YYYY-MM-DD>: <N> fixes merged, <M> deployed`. List first anything that needs Andy: Daily-Herd pull requests
+waiting for his approval, pull requests left open and why, `cost-increase` pull requests waiting for his approval with their estimated monthly increase, issues
 labeled `needs-deploy` with what to apply, and any revert. Then, for each issue you worked on,
 give the issue's link, the pull request's link, a one-line summary of the change, and whether it's merged, deployed
 and verified, with the deploy run's link.
