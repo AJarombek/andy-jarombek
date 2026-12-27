@@ -30,6 +30,10 @@ high-impact, has a check that can't pass, or the agent's instructions say not to
 
 Agents that run on a schedule start each run by finishing their pull requests that I've approved since the last run.
 
+In `Ifcher/Daily-Herd`, a repository I contribute to but don't own, agents never merge, deploy or apply a pull request
+without my approval, even when every check passes: they assign it to me and wait, then merge and deploy it the way
+its `AGENTS.md` says.
+
 ## Cost increases
 
 In all of my repositories, a change that increases what I pay needs my explicit approval before it's merged, deployed
