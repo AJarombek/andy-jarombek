@@ -32,6 +32,13 @@ formatting the repository's formatter already handles, and generated or vendored
 
 Go deep on the code that changes most often (`git log --since=6.months --name-only`) rather than reading every file.
 
+## 0. Finish approved pull requests
+
+Before anything else, find your open pull requests from earlier runs that wait for Andy (`gh search prs --owner
+AJarombek --state open --review-requested AJarombek` and `--assignee AJarombek`). For each one that he has approved,
+as `AGENTS.md`'s **Pull requests left for me** describes, and whose checks pass, squash and merge it, deploy it the way
+its repository's `AGENTS.md` says, and report it. Leave the others as they are.
+
 ## 1. Create issues
 
 Group related findings into one issue per change, in the repository it belongs to. Before creating an issue, search
@@ -84,7 +91,9 @@ the repository's path, the issue's number, title and body, and these rules:
 - If the change increases what Andy pays (see **Cost increases** in `andy-jarombek/AGENTS.md`), label the pull
   request `cost-increase` and add a **Cost Increase** section to its description with what will cost more and the
   estimated monthly increase.
-- Don't merge pull requests, close issues, change repository settings, run deploy workflows, or apply infrastructure.
+- Don't merge pull requests, close issues, change repository settings, run deploy workflows, or apply infrastructure,
+  except to finish a pull request Andy has approved (step 0). Ask for Andy's review of each pull request you open, as
+  `AGENTS.md`'s **Pull requests left for me** says.
 - If the change can't be finished, push nothing, comment on the issue with what's blocking it, and report back.
 - Report back with the pull request's URL, or why there isn't one.
 
