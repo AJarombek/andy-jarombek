@@ -15,6 +15,21 @@ Squash and merge every pull request into `main` in all of my repositories (`gh p
 --delete-branch`), so each PR is one commit on `main`. Don't create merge commits or rebase-merge. To undo a PR, revert
 its squashed commit (`git revert <commit>`) in a new PR.
 
+### Pull requests left for me
+
+When an agent doesn't merge and deploy its own pull request, in any of my repositories (because it increases cost, is
+high-impact, has a check that can't pass, or the agent's instructions say not to), it asks me to review it:
+
+1. Request my review: `gh pr edit <number> --add-reviewer AJarombek`. GitHub refuses that for a pull request opened
+   from my account, which is how agents open them, so then assign it to me (`gh pr edit <number> --add-assignee
+   AJarombek`) and comment `@AJarombek`, saying what it's waiting for.
+2. It's approved by an approving review from me, or, on a pull request from my account (which GitHub doesn't let me
+   approve), by a comment of mine that starts with `Approved`. An agent never writes that comment.
+3. Once it's approved and every check passes, squash and merge it, then deploy it the way its repository's
+   `AGENTS.md` says. An approval covers the commits I saw: after pushing more, ask again.
+
+Agents that run on a schedule start each run by finishing their pull requests that I've approved since the last run.
+
 ## Cost increases
 
 In all of my repositories, a change that increases what I pay needs my explicit approval before it's merged, deployed
@@ -37,7 +52,8 @@ When a change increases cost, or might:
 1. Label its pull request (and issue, if there is one) `cost-increase`, creating the label if it's missing.
 2. Add a **Cost Increase** section to the description: what will cost more, the estimated monthly increase at list
    prices, and why it's worth it.
-3. Leave the pull request open for me, and say that it's waiting for my approval wherever you report on the work.
+3. Leave the pull request open for me, ask for my review (see **Pull requests left for me**), and say that it's
+   waiting for my approval wherever you report on the work.
 
 Changes that lower or don't change costs don't need this.
 
