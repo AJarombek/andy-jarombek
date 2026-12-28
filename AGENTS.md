@@ -24,7 +24,8 @@ high-impact, has a check that can't pass, or the agent's instructions say not to
    from my account, which is how agents open them, so then assign it to me (`gh pr edit <number> --add-assignee
    AJarombek`) and comment `@AJarombek`, saying what it's waiting for.
 2. It's approved by an approving review from me, or, on a pull request from my account (which GitHub doesn't let me
-   approve), by a comment of mine that starts with `Approved`. An agent never writes that comment.
+   approve), by a comment of mine that starts with `Approve` (such as "Approve" or "Approved"). An agent never
+   writes that comment.
 3. Once it's approved and every check passes, squash and merge it, then deploy it the way its repository's
    `AGENTS.md` says. An approval covers the commits I saw: after pushing more, ask again.
 
