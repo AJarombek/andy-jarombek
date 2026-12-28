@@ -116,7 +116,7 @@ agent the repository's path, the issue's number, title and body, and these rules
   `bug` and `test-coverage` with the failing case, the expected and actual results, and the test that shows it.
 - Open a pull request with `gh pr create`, as a draft (`--draft`) in `jarombek-capital` and `Daily-Herd`
   (`AGENTS.md`, **Draft pull requests**). Its body starts with `Fixes #<issue number>`, lists the cases added and the
-  coverage before and after where you measured it (for a soak test, its load, duration and thresholds), and if the repository has `scripts/pr-lines.sh`, ends with that
+  coverage before and after where you measured it (for a soak test, its load, duration and thresholds), and if the repository has `scripts/pr-lines.sh` (in `Daily-Herd`, use `andy-jarombek`'s), ends with that
   script's **Lines Coded** table, which must cover only this pull request's changes (it's counted in Andy's CodeHub
   spreadsheet after merging).
 - **Cost increases.** If the change increases what Andy pays (see **Cost increases** in `andy-jarombek/AGENTS.md`),

@@ -97,7 +97,8 @@ the repository's path, the issue's number, title and body, and these rules:
   and **Should fix** finding before opening the pull request.
 - Open a pull request with `gh pr create`, as a draft (`--draft`) in `jarombek-capital` and `Daily-Herd`
   (`AGENTS.md`, **Draft pull requests**). Its body starts with `Fixes #<issue number>`, includes the review's verdict,
-  and if the repository has `scripts/pr-lines.sh`, ends with that script's **Lines Coded** table, which must cover only
+  and if the repository has `scripts/pr-lines.sh` (in `Daily-Herd`, use `andy-jarombek`'s), ends with that script's
+  **Lines Coded** table, which must cover only
   this pull request's changes (it's counted in Andy's CodeHub spreadsheet after merging).
 - If the change increases what Andy pays (see **Cost increases** in `andy-jarombek/AGENTS.md`), label the pull
   request `cost-increase` and add a **Cost Increase** section to its description with what will cost more and the
