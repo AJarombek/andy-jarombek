@@ -29,13 +29,14 @@ handled yet, `<URL> (<year>): <status> | <lines>`, followed by the cell changes 
 
 For each pull request in the preview, find the lines it actually changed:
 
-1. Check out its repository. Repositories owned by `AJarombek` are checked out in your session; clone any other with
-   `gh repo clone`. Fetch the merge commit if it's missing: `git fetch origin <merge commit>`.
+1. Check out its repository. Repositories owned by `AJarombek`, and `Ifcher/Daily-Herd`, are checked out in your
+   session; clone any other with `gh repo clone`. Fetch the merge commit if it's missing: `git fetch origin <merge
+   commit>`.
 2. `gh pr view <URL> --json baseRefName,mergeCommit,commits,body` gives its base branch, merge commit and description.
 3. In the repository, check out the merge commit (`git checkout --detach <merge commit>`) and run its
    `scripts/pr-lines.sh <base>`, or `andy-jarombek`'s copy if it has none. `<base>` is `<merge commit>^1`. Pull requests are
-   squash-merged, so the merge commit is the whole pull request; for an older merge commit, `^1` is the base branch
-   too.
+   squash-merged, so the merge commit is the whole pull request; for an older merge commit, and in `Daily-Herd`, which
+   merges with merge commits, `^1` is the base branch too.
 
 Then decide:
 
@@ -43,7 +44,8 @@ Then decide:
   `Merged into <branch>; counted by the pull request that merged <branch>`. That later pull request's diff includes
   these lines, so counting both would double count.
 - **No Lines Coded table, or a table that doesn't match what you computed** (ignoring `Other` and `Total`): in a
-  repository owned by `AJarombek`, replace the description's Lines Coded section (from its last `Lines Coded` heading
+  repository owned by `AJarombek`, or in `Ifcher/Daily-Herd` (Andy contributes there, and the pull requests are his),
+  replace the description's Lines Coded section (from its last `Lines Coded` heading
   to the next heading or the end) with `### Lines Coded` and the table you computed, using `gh pr edit <URL>
   --body-file <file>`. Change nothing else in the description. In an archived repository, whose descriptions can't be
   edited, skip it with the reason `Archived; its table can't be corrected`. In anyone else's repository, skip it with

@@ -34,7 +34,8 @@ Agents that run on a schedule start each run by finishing their pull requests th
 
 In `Ifcher/Daily-Herd`, a repository I contribute to but don't own, agents never merge, deploy or apply a pull request
 without my approval, even when every check passes: they assign it to me and wait, then merge and deploy it the way
-its `AGENTS.md` says.
+its `AGENTS.md` says. CodeHub counts my Daily-Herd pull requests too, so they end with the table this repository's
+`scripts/pr-lines.sh` prints.
 
 ### Draft pull requests
 

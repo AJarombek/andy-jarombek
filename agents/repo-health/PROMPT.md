@@ -111,7 +111,8 @@ agent the repository's path, the issue's number, title and body, and these rules
   tests or checks to make them pass.
 - Open a pull request with `gh pr create`, as a draft (`--draft`) in `jarombek-capital` and `Daily-Herd`
   (`AGENTS.md`, **Draft pull requests**). Its body starts with `Fixes #<issue number>`, says how the change will be
-  deployed, and if the repository has `scripts/pr-lines.sh`, ends with that script's **Lines Coded** table; merged pull
+  deployed, and if the repository has `scripts/pr-lines.sh` (in `Daily-Herd`, use `andy-jarombek`'s), ends with that
+  script's **Lines Coded** table; merged pull
   requests' tables are counted in Andy's CodeHub spreadsheet, so the table must cover only this pull request's
   changes.
 

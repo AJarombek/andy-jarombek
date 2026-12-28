@@ -30,7 +30,7 @@ double count, and emails the result.
 |------|-------|
 | `CODEHUB_WORKLOAD_IDENTITY_PROVIDER` | Repository variable: the Google Cloud Workload Identity provider this workflow authenticates with. |
 | `CODEHUB_SERVICE_ACCOUNT` | Repository variable: the service account the workflow acts as.  CodeHub is shared with it as an editor. |
-| `CODEHUB_GITHUB_TOKEN` | Repository secret: a fine-grained token with read-only **Pull requests** access to all my repositories.  Without it, the search only finds pull requests in public repositories. |
+| `CODEHUB_GITHUB_TOKEN` | Repository secret: a classic token with the `repo` scope, so the search also finds my pull requests in `Ifcher/Daily-Herd`, a private repository I contribute to.  A fine-grained token can only reach repositories of one owner, which leaves Daily-Herd out.  Without any token, the search only finds pull requests in public repositories. |
 
 The Workload Identity provider only accepts this repository's `main` branch, so no Google key is stored anywhere.
 
