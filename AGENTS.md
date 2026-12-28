@@ -26,14 +26,23 @@ high-impact, has a check that can't pass, or the agent's instructions say not to
 2. It's approved by an approving review from me, or, on a pull request from my account (which GitHub doesn't let me
    approve), by a comment of mine that starts with `Approve` (such as "Approve" or "Approved"). An agent never
    writes that comment.
-3. Once it's approved and every check passes, squash and merge it, then deploy it the way its repository's
-   `AGENTS.md` says. An approval covers the commits I saw: after pushing more, ask again.
+3. Once it's approved, mark it ready if it's a draft (see **Draft pull requests**). When every check passes, squash and
+   merge it, then deploy it the way its repository's `AGENTS.md` says. An approval covers the commits I saw: after
+   pushing more, ask again.
 
 Agents that run on a schedule start each run by finishing their pull requests that I've approved since the last run.
 
 In `Ifcher/Daily-Herd`, a repository I contribute to but don't own, agents never merge, deploy or apply a pull request
 without my approval, even when every check passes: they assign it to me and wait, then merge and deploy it the way
 its `AGENTS.md` says.
+
+### Draft pull requests
+
+In `jarombek-capital` and `Ifcher/Daily-Herd`, GitHub Actions minutes are limited, and the pull request workflows skip
+drafts. So open every pull request there as a draft (`gh pr create --draft`), and run the repository's checks locally
+while it's one. A draft can be reviewed and approved like any other pull request. When it's about to be merged (its
+work is done, and any approval it needs is given), mark it ready with `gh pr ready <number>`, which starts its
+workflows, and merge once they pass.
 
 ## Cost increases
 

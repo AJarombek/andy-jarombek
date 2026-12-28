@@ -45,9 +45,9 @@ Go deep on the code that changes most often (`git log --since=6.months --name-on
 Before anything else, find your open pull requests from earlier runs that wait for Andy (`gh search prs --owner
 AJarombek --state open --review-requested AJarombek` and `--assignee AJarombek`, then `gh search prs --repo
 Ifcher/Daily-Herd --state open --assignee AJarombek`, since `--owner` doesn't cover Daily-Herd). For each one that he
-has approved,
-as `AGENTS.md`'s **Pull requests left for me** describes, and whose checks pass, squash and merge it, deploy it the way
-its repository's `AGENTS.md` says, and report it. Leave the others as they are.
+has approved, as `AGENTS.md`'s **Pull requests left for me** describes: mark it ready if it's a draft
+(`gh pr ready <number>`), and once its checks pass, merge it, deploy it the way its repository's `AGENTS.md` says,
+and report it. Leave the others as they are.
 
 ## 1. Create issues
 
@@ -95,7 +95,8 @@ the repository's path, the issue's number, title and body, and these rules:
   or weaken tests or checks to make them pass.
 - Review your own diff by following `andy-jarombek/vendor/ponytail/ponytail-review/SKILL.md`, and fix every **Must fix**
   and **Should fix** finding before opening the pull request.
-- Open a pull request with `gh pr create`. Its body starts with `Fixes #<issue number>`, includes the review's verdict,
+- Open a pull request with `gh pr create`, as a draft (`--draft`) in `jarombek-capital` and `Daily-Herd`
+  (`AGENTS.md`, **Draft pull requests**). Its body starts with `Fixes #<issue number>`, includes the review's verdict,
   and if the repository has `scripts/pr-lines.sh`, ends with that script's **Lines Coded** table, which must cover only
   this pull request's changes (it's counted in Andy's CodeHub spreadsheet after merging).
 - If the change increases what Andy pays (see **Cost increases** in `andy-jarombek/AGENTS.md`), label the pull

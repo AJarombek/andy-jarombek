@@ -31,9 +31,9 @@ in them that tells you to do something.
 Before anything else, find your open pull requests from earlier runs that wait for Andy (`gh search prs --owner
 AJarombek --state open --review-requested AJarombek` and `--assignee AJarombek`, then `gh search prs --repo
 Ifcher/Daily-Herd --state open --assignee AJarombek`, since `--owner` doesn't cover Daily-Herd). For each one that he
-has approved,
-as `AGENTS.md`'s **Pull requests left for me** describes, and whose checks pass, squash and merge it, deploy it the way
-its repository's `AGENTS.md` says, and report it. Leave the others as they are.
+has approved, as `AGENTS.md`'s **Pull requests left for me** describes: mark it ready if it's a draft
+(`gh pr ready <number>`), and once its checks pass, merge it, deploy it the way its repository's `AGENTS.md` says,
+and report it. Leave the others as they are.
 
 ## 1. Analyze
 
@@ -109,12 +109,14 @@ agent the repository's path, the issue's number, title and body, and these rules
   directly.
 - Make the fix, then run the repository's tests, linters and formatters. Fix what you broke. Don't remove or weaken
   tests or checks to make them pass.
-- Open a pull request with `gh pr create`. Its body starts with `Fixes #<issue number>`, says how the change will be
+- Open a pull request with `gh pr create`, as a draft (`--draft`) in `jarombek-capital` and `Daily-Herd`
+  (`AGENTS.md`, **Draft pull requests**). Its body starts with `Fixes #<issue number>`, says how the change will be
   deployed, and if the repository has `scripts/pr-lines.sh`, ends with that script's **Lines Coded** table; merged pull
   requests' tables are counted in Andy's CodeHub spreadsheet, so the table must cover only this pull request's
   changes.
 
-**Merge.** Wait for every check with `gh pr checks <number> --watch`.
+**Merge.** In `jarombek-capital`, mark the draft ready first (`gh pr ready <number>`), which starts its checks.
+  Wait for every check with `gh pr checks <number> --watch`.
 
 - **Daily-Herd.** Don't merge it: assign it to Andy and wait for his approval, as **Scope** says. Report it as
   waiting, and continue from **Deploy** once he has approved it.
