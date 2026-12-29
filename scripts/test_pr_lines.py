@@ -74,6 +74,19 @@ class TestPrLines(unittest.TestCase):
             self.table(),
         )
 
+    def test_counts_sass_and_less_apart_from_css(self) -> None:
+        self.commit({"a.css": lines(1), "b.scss": lines(3), "c.sass": lines(1), "d.less": lines(2)})
+
+        self.assertEqual(
+            "| Language | Lines Coded |\n"
+            "| --- | ---: |\n"
+            "| Sass | 4 |\n"
+            "| Less | 2 |\n"
+            "| CSS | 1 |\n"
+            "| **Total** | **7** |\n",
+            self.table(),
+        )
+
     def test_leaves_out_lock_files_vendored_code_and_binary_files(self) -> None:
         self.commit(
             {
