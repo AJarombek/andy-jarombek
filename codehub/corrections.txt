@@ -1,0 +1,7 @@
+# Lines to move between languages or years in CodeHub, such as ones a pull request counted as the wrong language.
+# Each line is NAME | YEAR | LANGUAGE +LINES, LANGUAGE -LINES | REASON.  The next CodeHub run applies a new line once
+# and records it in the Merged PRs tab as correction:NAME, so later runs leave it alone.  A line that can't be read
+# stops the run.  Never edit or remove a line once it's applied; add another to undo it.
+# Author: Andrew Jarombek
+# Date: 12/29/2026
+sass-counted-as-css | 2026 | CSS +194, Sass -194 | jarombek-com #78, #117, #121, #129, #130 and #134 changed only .scss files, which pr-lines.sh counted as CSS until andy-jarombek #41

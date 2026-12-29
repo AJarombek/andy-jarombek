@@ -21,6 +21,8 @@ Find that run with `gh run list -w codehub.yml -e workflow_dispatch -L 1`, wait 
 --exit-status`, and read its output with `gh run view <id> --log`. It prints one line per pull request it hasn't
 handled yet, `<URL> (<year>): <status> | <lines>`, followed by the cell changes it would make.
 
+- Lines that start with `correction:` are corrections Andy added to `codehub/corrections.txt` through a reviewed pull
+  request, not pull requests: don't check them in step 2 or hold for them, and list them in the email.
 - If it prints `No new merged pull requests`, stop without emailing.
 - If the run fails, stop and email the error (step 4). A `403` from `sheets.googleapis.com` means CodeHub isn't shared
   with the workflow's service account.

@@ -17,6 +17,10 @@ double count, and emails the result.
 * `pr-lines.sh` names that CodeHub spells differently are renamed: **Shell** → **Bash**, **Makefile** → **Make**.
 * The year is the year the pull request merged in Eastern Time.
 * Pull requests in [skips.txt](skips.txt) are recorded as skipped without adding their lines.
+* [corrections.txt](corrections.txt) fixes lines that went to the wrong language or year, as
+  `NAME | YEAR | LANGUAGE +LINES, LANGUAGE -LINES | REASON`.  The next run applies a new correction once, like a pull
+  request, and records it in **Merged PRs** as `correction:NAME` with the status `Correction: <reason>`.  It never takes
+  a year below 0 either.  A line that can't be read stops the run before anything changes.
 * Every pull request handled is recorded in CodeHub's **Merged PRs** tab, with its status (`Added`, `Skipped: <reason>`
   or `No Lines Coded table`).  A pull request in that tab is never counted again, and its description isn't re-read
   if it's edited later.  The counts and the log are written in one Sheets API batch update, so either both change or
@@ -55,3 +59,7 @@ their lines.
 
 **December 23rd, 2026** - The pull requests merged December 16th–21st, before this automation, were entered by hand,
 so [skips.txt](skips.txt) records them without adding their lines.
+
+**December 29th, 2026** - `pr-lines.sh` counted `.scss` files as CSS until #41, so six `jarombek-com` pull requests
+added their 194 deleted lines of Sass to CSS.  [corrections.txt](corrections.txt) moves them back.  Sass 2026 stays at 0,
+since a year never goes below 0.

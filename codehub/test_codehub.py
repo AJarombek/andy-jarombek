@@ -225,6 +225,34 @@ class TestLogRows(unittest.TestCase):
         self.assertEqual([5], [request["appendCells"]["sheetId"] for request in requests])
 
 
+class TestParseCorrections(unittest.TestCase):
+    def test_reads_each_change_with_codehub_names(self) -> None:
+        corrections = codehub.parse_corrections(["sass-as-css | 2026 | CSS +194, Sass -194, Shell +2 | #78, #117"])
+        self.assertEqual(
+            [codehub.Correction("sass-as-css", 2026, {"CSS": 194, "Sass": -194, "Bash": 2}, "#78, #117")], corrections
+        )
+
+    def test_adds_a_language_named_twice(self) -> None:
+        (correction,) = codehub.parse_corrections(["twice | 2026 | CSS +5, CSS -2 | Two PRs"])
+        self.assertEqual({"CSS": 3}, correction.lines)
+
+    def test_rejects_entries_it_cannot_read(self) -> None:
+        for entry in (
+            "no-year | CSS +1 | Reason",
+            "bad-year | 26 | CSS +1 | Reason",
+            "no-sign | 2026 | CSS 1 | Reason",
+            "no-reason | 2026 | CSS +1 |",
+            "bad name | 2026 | CSS +1 | Reason",
+            "extra | 2026 | CSS +1 | Reason | More",
+        ):
+            with self.subTest(entry=entry), self.assertRaises(ValueError):
+                codehub.parse_corrections([entry])
+
+    def test_rejects_a_name_used_twice(self) -> None:
+        with self.assertRaises(ValueError):
+            codehub.parse_corrections(["fix | 2026 | CSS +1 | A", "fix | 2025 | CSS +1 | B"])
+
+
 class HTTPError(Exception):
     """What raise_for_status raises for an error response."""
 
@@ -363,6 +391,8 @@ class TestMain(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.skip_file = pathlib.Path(folder.name, "skips.txt")
         self.skip_file.write_text("")
+        self.corrections_file = pathlib.Path(folder.name, "corrections.txt")
+        self.corrections_file.write_text("")
 
     def run_codehub(self, *args: str) -> str:
         """Run main() on 12/26/2026 with these arguments, and return what it prints."""
@@ -503,6 +533,64 @@ class TestMain(unittest.TestCase):
         # The pull request wasn't logged, so the next run still adds it.
         self.run_codehub()
         self.assertEqual(510, self.cell("D3"))
+
+    def test_applies_a_correction_once_and_logs_it(self) -> None:
+        self.corrections_file.write_text(
+            "# NAME | YEAR | LINES | REASON\n\nbash-as-hcl | 2026 | HCL -20, Shell +20 | Counted Bash as HCL\n"
+        )
+
+        output = self.run_codehub()
+
+        self.assertEqual([180, 50], [self.cell("D4"), self.cell("D5")])
+        self.assertEqual(500 + 180 + 50, self.cell("D10"))
+        ((name, applied, year, lines, status),) = self.log()
+        self.assertEqual(
+            ["correction:bash-as-hcl", 2026, "HCL -20, Bash +20", "Correction: Counted Bash as HCL"],
+            [name, year, lines, status],
+        )
+        self.assertRegex(applied, r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+        self.assertIn("HCL 2026: 200 → 180 (-20)", output)
+
+        before = copy.deepcopy(self.sheets.tabs)
+        output = self.run_codehub()
+        self.assert_unchanged(before)
+        self.assertIn("no new corrections", output)
+
+    def test_applies_a_correction_with_new_pull_requests(self) -> None:
+        self.github.merge(f"{self.REPOSITORY}/pull/1", "2026-12-24T15:00:00Z", table(Python=10))
+        self.corrections_file.write_text("python-undercount | 2025 | Python +7 | Entered too few\n")
+
+        self.run_codehub()
+
+        self.assertEqual([107, 510], [self.cell("C3"), self.cell("D3")])
+        self.assertEqual([f"{self.REPOSITORY}/pull/1", "correction:python-undercount"], [row[0] for row in self.log()])
+
+    def test_a_correction_never_takes_a_year_below_zero(self) -> None:
+        self.corrections_file.write_text("bash-too-high | 2026 | Shell -45 | Counted twice\n")
+        output = self.run_codehub()
+
+        self.assertEqual(0, self.cell("D5"))
+        self.assertIn("Bash 2026: 30 → 0 (-30 of -45)", output)
+
+    def test_dry_run_prints_a_correction_without_applying_it(self) -> None:
+        self.corrections_file.write_text("bash-as-hcl | 2026 | HCL -20, Shell +20 | Counted Bash as HCL\n")
+        before = copy.deepcopy(self.sheets.tabs)
+
+        output = self.run_codehub("--dry-run")
+
+        self.assert_unchanged(before)
+        self.assertIn("correction:bash-as-hcl (2026): Correction: Counted Bash as HCL | HCL -20, Bash +20", output)
+        self.run_codehub()
+        self.assertEqual(180, self.cell("D4"))
+
+    def test_a_correction_it_cannot_read_stops_the_run_before_anything_is_written(self) -> None:
+        self.github.merge(f"{self.REPOSITORY}/pull/1", "2026-12-24T15:00:00Z", table(Python=10))
+        self.corrections_file.write_text("bash-as-hcl | 2026 | HCL 20 | Missing its sign\n")
+        before = copy.deepcopy(self.sheets.tabs)
+
+        with self.assertRaises(ValueError):
+            self.run_codehub()
+        self.assert_unchanged(before)
 
     def test_reads_every_page_and_logs_the_oldest_merge_first(self) -> None:
         start = datetime.datetime(2026, 12, 20, tzinfo=datetime.UTC)
