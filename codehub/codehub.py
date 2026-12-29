@@ -3,7 +3,8 @@ Add the lines coded in merged pull requests to the CodeHub spreadsheet.
 
 Each pull request description ends with a "Lines Coded" table (see scripts/pr-lines.sh in each repository).  Its
 counts, except "Other", are added to that language's cell for the year the pull request merged.  Every pull request
-handled is recorded in the spreadsheet's "Merged PRs" tab, so it's never counted twice.
+handled is recorded in the spreadsheet's "Merged PRs" tab, so it's never counted twice.  Corrections in corrections.txt
+are applied and recorded the same way, once each.
 
 Author: Andrew Jarombek
 Date: 12/22/2026
@@ -30,6 +31,14 @@ TIME_ZONE = zoneinfo.ZoneInfo("America/New_York")
 # pr-lines.sh names that CodeHub spells differently.
 SHEET_NAMES = {"Shell": "Bash", "Makefile": "Make"}
 IGNORED_LANGUAGES = {"Other", "Total"}
+
+# A line of corrections.txt: NAME | YEAR | LANGUAGE +LINES, LANGUAGE -LINES | REASON
+CORRECTION_LINE = re.compile(
+    r"^(?P<name>[\w-]+)\s*\|\s*(?P<year>\d{4})\s*\|\s*(?P<lines>[^|]+?)\s*\|\s*(?P<reason>[^|]+?)\s*$"
+)
+CORRECTION_CHANGE = re.compile(r"^(?P<language>.+?)\s+(?P<lines>[+-]\d+)$")
+# What a correction is logged as in the Merged PRs tab, in place of a pull request's URL.
+CORRECTION_PREFIX = "correction:"
 
 LINES_CODED_HEADING = re.compile(r"^#+\s*Lines Coded\s*$", re.MULTILINE)
 TABLE_ROW = re.compile(r"^\|\s*(?P<language>[^|]+?)\s*\|\s*(?P<lines>-?\d+)\s*\|\s*$")
@@ -392,6 +401,63 @@ class Spreadsheet:
         response.raise_for_status()
 
 
+@dataclass
+class Correction:
+    """Lines to add to or take from languages in a year, such as ones a pull request counted as the wrong language."""
+
+    name: str
+    year: int
+    lines: dict[str, int]
+    reason: str
+
+    @property
+    def logged_as(self) -> str:
+        return f"{CORRECTION_PREFIX}{self.name}"
+
+
+def parse_corrections(entries: list[str]) -> list[Correction]:
+    """
+    Read corrections.txt's entries.
+    :raises ValueError: For an entry that isn't NAME | YEAR | LANGUAGE ±LINES, ... | REASON, or a name used twice, so a
+    typo stops the run instead of being skipped.
+    """
+    corrections = []
+    for entry in entries:
+        match = CORRECTION_LINE.match(entry.strip())
+        changes = [CORRECTION_CHANGE.match(change.strip()) for change in match["lines"].split(",")] if match else []
+        if not match or not all(changes):
+            raise ValueError(f"Can't read the correction {entry!r}: write NAME | YEAR | LANGUAGE ±LINES, ... | REASON")
+        lines: dict[str, int] = {}
+        for change in changes:
+            name = SHEET_NAMES.get(change["language"], change["language"])
+            lines[name] = lines.get(name, 0) + int(change["lines"])
+        corrections.append(Correction(match["name"], int(match["year"]), lines, match["reason"]))
+
+    names = [correction.name for correction in corrections]
+    if len(set(names)) != len(names):
+        raise ValueError(f"Correction names must be unique: {names}")
+    return corrections
+
+
+def correction_rows(corrections: list[Correction], deltas: dict[tuple[str, int], int], now: str) -> list[list]:
+    """Add the corrections' lines to `deltas`, and return the rows that record them in the Merged PRs tab."""
+    rows = []
+    for correction in corrections:
+        for language, count in correction.lines.items():
+            deltas[(language, correction.year)] = deltas.get((language, correction.year), 0) + count
+        rows.append(
+            [correction.logged_as, now, correction.year, describe(correction.lines), f"Correction: {correction.reason}"]
+        )
+    return rows
+
+
+def read_entries(path: pathlib.Path) -> list[str]:
+    """A file's lines, without blank lines and # comments."""
+    if not path.exists():
+        return []
+    return [line for line in path.read_text().splitlines() if line.strip() and not line.startswith("#")]
+
+
 def parse_skips(entries: list[str]) -> dict[str, str]:
     """Reasons to skip pull requests, keyed by URL, from URL=REASON entries."""
     return {url.strip(): reason.strip() for url, reason in (entry.split("=", 1) for entry in entries)}
@@ -411,8 +477,8 @@ def main() -> int:
     args = parser.parse_args()
 
     since = args.since or datetime.date.today() - datetime.timedelta(days=7)
-    skip_file = pathlib.Path(__file__).with_name("skips.txt")
-    entries = [line for line in skip_file.read_text().splitlines() if line.strip() and not line.startswith("#")]
+    entries = read_entries(pathlib.Path(__file__).with_name("skips.txt"))
+    corrections = parse_corrections(read_entries(pathlib.Path(__file__).with_name("corrections.txt")))
 
     spreadsheet = Spreadsheet()
     sheets = spreadsheet.sheets()
@@ -424,17 +490,21 @@ def main() -> int:
     logged_urls = {url for url, _ in logged}
     skips = {url: reason for url, reason in parse_skips(entries).items() if url not in logged_urls}
     skips |= parse_skips(args.skip)
+    # Each correction is applied once, whenever it's added.
+    corrections = [correction for correction in corrections if correction.logged_as not in logged_urls]
 
     pull_requests = [
         pr
         for pr in fetch_merged_pull_requests(os.environ["GITHUB_TOKEN"], since)
         if (pr.url, pr.merged_at) not in logged
     ]
-    if not pull_requests:
-        print(f"No new merged pull requests since {since}.")
+    if not pull_requests and not corrections:
+        print(f"No new merged pull requests since {since}, and no new corrections.")
         return 0
 
     rows, deltas = log_rows(pull_requests, skips)
+    now = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rows += correction_rows(corrections, deltas, now)
     for row in rows:
         print(f"{row[0]} ({row[2]}): {row[4]} | {row[3]}")
 
@@ -447,7 +517,7 @@ def main() -> int:
 
     # One batch update applies all or none, so a pull request is never logged without its lines, or the reverse.
     spreadsheet.batch_update(plan.requests + log_requests(sheets, rows))
-    print(f"Updated CodeHub with {len(rows)} pull requests.")
+    print(f"Updated CodeHub with {len(pull_requests)} pull requests and {len(corrections)} corrections.")
     return 0
 
 
