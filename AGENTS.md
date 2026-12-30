@@ -45,6 +45,11 @@ while it's one. A draft can be reviewed and approved like any other pull request
 work is done, and any approval it needs is given), mark it ready with `gh pr ready <number>`, which starts its
 workflows, and merge once they pass.
 
+A skipped check isn't a passing one. In all of my repositories, merge only when every check has run on the pull
+request's latest commit and passed, never while one is skipped or still running. A draft's runs are all skipped, and
+the runs `gh pr ready` starts take a few seconds to appear, so wait for the runs created after marking it ready
+(`gh api repos/<owner>/<repo>/actions/runs?head_sha=<sha>`) and for every one of them to succeed.
+
 ## Cost increases
 
 In all of my repositories, a change that increases what I pay needs my explicit approval before it's merged, deployed
